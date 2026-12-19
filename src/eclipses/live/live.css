@@ -1,0 +1,130 @@
+.live-clock {
+  text-align: center;
+  padding: 0.5rem 0;
+}
+
+.live-time {
+  display: block;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(2.5rem, 14vw, 4.5rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.live-zone {
+  color: var(--mut);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.live-phase {
+  text-align: center;
+}
+
+.live-phase-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--acc);
+  overflow-wrap: anywhere;
+}
+
+.live-next {
+  margin-top: 0.25rem;
+  color: var(--mut);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.live-countdown {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(1.75rem, 9vw, 2.5rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.live-progress {
+  position: relative;
+  height: 0.5rem;
+  margin: var(--gap) var(--gap-s);
+  border-radius: var(--r-pill);
+  background: var(--surf);
+}
+
+.live-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--acc);
+}
+
+.live-marker {
+  position: absolute;
+  top: -0.25rem;
+  width: 2px;
+  height: 1rem;
+  margin-left: -1px;
+  background: var(--fg);
+}
+
+.live-marker-max {
+  background: var(--acc);
+  width: 4px;
+  margin-left: -2px;
+  border-radius: var(--r-pill);
+}
+
+.live-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.live-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 var(--gap);
+  padding: var(--row-pad) 0;
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.live-row:first-child {
+  border-top: 0;
+}
+
+.live-row-name {
+  grid-column: 1 / -1;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.live-row-time {
+  font-family: var(--font-mono);
+}
+
+.live-row-distance {
+  color: var(--mut);
+  text-align: end;
+}
+
+.live-row-note {
+  grid-column: 1 / -1;
+  color: var(--mut);
+  font-size: 0.8125rem;
+}
+
+.live-row.is-past {
+  opacity: 0.6;
+}
+
+.live-row.is-next .live-row-name,
+.live-row.is-next .live-row-distance {
+  color: var(--acc);
+}
+
+.live-note {
+  margin: 0;
+  color: var(--mut);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}

@@ -1,0 +1,1649 @@
+{
+ "description": "Raw responses of the USNO solar eclipse API, keyed by request URL. A request is only sent when its URL is missing from this file; delete an entry to refresh it.",
+ "responses": {
+  "https://aa.usno.navy.mil/api/eclipses/solar/date?date=2000-2-5&coords=-77.0,0.0&height=2000": {
+   "apiversion": "4.0.1",
+   "geometry": {
+    "coordinates": [
+     0.0,
+     -77.0
+    ],
+    "height": "2000m",
+    "type": "Point"
+   },
+   "properties": {
+    "day": 5,
+    "delta_t": "63.9s",
+    "description": "Sun in Partial Eclipse at this Location",
+    "duration": "1h 52m 51.7s",
+    "event": "Solar Eclipse of 2000 Feb. 05",
+    "local_data": [
+     {
+      "altitude": "28.8",
+      "azimuth": "10.6",
+      "day": "5",
+      "phenomenon": "Eclipse Begins",
+      "position_angle": "216.5",
+      "time": "11:35:26.7",
+      "vertex_angle": "34.0"
+     },
+     {
+      "altitude": "29.0",
+      "azimuth": "355.0",
+      "day": "5",
+      "phenomenon": "Maximum Eclipse",
+      "time": "12:32:00.3"
+     },
+     {
+      "altitude": "28.3",
+      "azimuth": "339.6",
+      "day": "5",
+      "phenomenon": "Eclipse Ends",
+      "position_angle": "116.8",
+      "time": "13:28:18.4",
+      "vertex_angle": "301.4"
+     }
+    ],
+    "magnitude": "0.340",
+    "month": 2,
+    "obscuration": "22.1%",
+    "year": 2000
+   },
+   "type": "Feature"
+  },
+  "https://aa.usno.navy.mil/api/eclipses/solar/date?date=2001-6-21&coords=-15.4,28.3&height=1200": {
+   "apiversion": "4.0.1",
+   "geometry": {
+    "coordinates": [
+     28.3,
+     -15.4
+    ],
+    "height": "1200m",
+    "type": "Point"
+   },
+   "properties": {
+    "day": 21,
+    "delta_t": "64.2s",
+    "description": "Sun in Total Eclipse at this Location",
+    "duration": "2h 45m 22.6s",
+    "duration_of_totality": "3m 18.7s",
+    "event": "Solar Eclipse of 2001 June 21",
+    "local_data": [
+     {
+      "altitude": "45.0",
+      "azimuth": "329.2",
+      "day": "21",
+      "phenomenon": "Eclipse Begins",
+      "position_angle": "270.7",
+      "time": "11:41:38.4",
+      "vertex_angle": "123.0"
+     },
+     {
+      "altitude": "31.2",
+      "azimuth": "310.5",
+      "day": "21",
+      "phenomenon": "Totality Begins",
+      "position_angle": "116.1",
+      "time": "13:09:19.6",
+      "vertex_angle": "349.0"
+     },
+     {
+      "altitude": "30.9",
+      "azimuth": "310.2",
+      "day": "21",
+      "phenomenon": "Maximum Eclipse",
+      "time": "13:10:58.3"
+     },
+     {
+      "altitude": "30.6",
+      "azimuth": "309.9",
+      "day": "21",
+      "phenomenon": "Totality Ends",
+      "position_angle": "248.8",
+      "time": "13:12:38.3",
+      "vertex_angle": "122.3"
+     },
+     {
+      "altitude": "15.9",
+      "azimuth": "300.5",
+      "day": "21",
+      "phenomenon": "Eclipse Ends",
+      "position_angle": "93.2",
+      "time": "14:27:01.1",
+      "vertex_angle": "338.0"
+     }
+    ],
+    "magnitude": "1.013",
+    "month": 6,
+    "obscuration": "100.0%",
+    "year": 2001
+   },
+   "type": "Feature"
+  },
+  "https://aa.usno.navy.mil/api/eclipses/solar/date?date=2002-12-4&coords=-32.13,133.69&height=20": {
+   "apiversion": "4.0.1",
+   "geometry": {
+    "coordinates": [
+     133.69,
+     -32.13
+    ],
+    "height": "20m",
+    "type": "Point"
+   },
+   "properties": {
+    "day": 4,
+    "delta_t": "64.5s",
+    "description": "Sun in Total Eclipse at this Location",
+    "duration": "1h 49m 00.0s",
+    "duration_of_totality": "0m 32.4s",
+    "event": "Solar Eclipse of 2002 Dec. 04",
+    "local_data": [
+     {
+      "altitude": "20.7",
+      "azimuth": "256.1",
+      "day": "4",
+      "phenomenon": "Eclipse Begins",
+      "position_angle": "275.0",
+      "time": "08:10:18.1",
+      "vertex_angle": "157.7"
+     },
+     {
+      "altitude": "8.7",
+      "azimuth": "249.1",
+      "day": "4",
+      "phenomenon": "Totality Begins",
+      "position_angle": "102.1",
+      "time": "09:10:11.6",
+      "vertex_angle": "340.9"
+     },
+     {
+      "altitude": "8.6",
+      "azimuth": "249.1",
+      "day": "4",
+      "phenomenon": "Maximum Eclipse",
+      "time": "09:10:27.2"
+     },
+     {
+      "altitude": "8.5",
+      "azimuth": "249.1",
+      "day": "4",
+      "phenomenon": "Totality Ends",
+      "position_angle": "267.0",
+      "time": "09:10:44.0",
+      "vertex_angle": "145.7"
+     },
+     {
+      "altitude": "----",
+      "azimuth": "242.9",
+      "day": "4",
+      "phenomenon": "Sunset",
+      "time": "09:59"
+     }
+    ],
+    "magnitude": "1.004",
+    "month": 12,
+    "obscuration": "100.0%",
+    "year": 2002
+   },
+   "type": "Feature"
+  },
+  "https://aa.usno.navy.mil/api/eclipses/solar/date?date=2003-5-31&coords=64.15,-21.94&height=10": {
+   "apiversion": "4.0.1",
+   "geometry": {
+    "coordinates": [
+     -21.94,
+     64.15
+    ],
+    "height": "10m",
+    "type": "Point"
+   },
+   "properties": {
+    "day": 31,
+    "delta_t": "64.6s",
+    "description": "Sun in Annular Eclipse at this Location",
+    "duration": "1h 34m 43.3s",
+    "duration_of_annularity": "3m 34.5s",
+    "event": "Solar Eclipse of 2003 May 31",
+    "local_data": [
+     {
+      "altitude": "----",
+      "azimuth": "28.0",
+      "day": "31",
+      "phenomenon": "Sunrise",
+      "time": "03:27"
+     },
+     {
+      "altitude": "1.2",
+      "azimuth": "36.0",
+      "day": "31",
+      "phenomenon": "Annularity Begins",
+      "position_angle": "73.6",
+      "time": "04:02:32.0",
+      "vertex_angle": "89.5"
+     },
+     {
+      "altitude": "1.4",
+      "azimuth": "36.4",
+      "day": "31",
+      "phenomenon": "Maximum Eclipse",
+      "time": "04:04:18.3"
+     },
+     {
+      "altitude": "1.5",
+      "azimuth": "36.8",
+      "day": "31",
+      "phenomenon": "Annularity Ends",
+      "position_angle": "256.8",
+      "time": "04:06:06.5",
+      "vertex_angle": "273.1"
+     },
+     {
+      "altitude": "5.6",
+      "azimuth": "49.0",
+      "day": "31",
+      "phenomenon": "Eclipse Ends",
+      "position_angle": "74.7",
+      "time": "05:01:21.0",
+      "vertex_angle": "95.4"
+     }
+    ],
+    "magnitude": "0.968",
+    "month": 5,
+    "obscuration": "88.1%",
+    "year": 2003
+   },
+   "type": "Feature"
+  },
+  "https://aa.usno.navy.mil/api/eclipses/solar/date?date=2005-10-3&coords=40.42,-3.7&height=650": {
+   "apiversion": "4.0.1",
+   "geometry": {
+    "coordinates": [
+     -3.7,
+     40.42
+    ],
+    "height": "650m",
+    "type": "Point"
+   },
+   "properties": {
+    "day": 3,
+    "delta_t": "64.8s",
+    "description": "Sun in Annular Eclipse at this Location",
+    "duration": "2h 43m 23.0s",
+    "duration_of_annularity": "4m 09.0s",
+    "event": "Solar Eclipse of 2005 Oct. 03",
+    "local_data": [
+     {
+      "altitude": "15.3",
+      "azimuth": "109.2",
+      "day": "3",
+      "phenomenon": "Eclipse Begins",
+      "position_angle": "307.4",
+      "time": "07:40:12.5",
+      "vertex_angle": "353.5"
+     },
+     {
+      "altitude": "28.2",
+      "azimuth": "124.2",
+      "day": "3",
+      "phenomenon": "Annularity Begins",
+      "position_angle": "133.6",
+      "time": "08:55:53.6",
+      "vertex_angle": "172.9"
+     },
+     {
+      "altitude": "28.5",
+      "azimuth": "124.6",
+      "day": "3",
+      "phenomenon": "Maximum Eclipse",
+      "time": "08:57:57.2"
+     },
+     {
+      "altitude": "28.8",
+      "azimuth": "125.1",
+      "day": "3",
+      "phenomenon": "Annularity Ends",
+      "position_angle": "305.2",
+      "time": "09:00:02.6",
+      "vertex_angle": "343.9"
+     },
+     {
+      "altitude": "39.9",
+      "azimuth": "146.6",
+      "day": "3",
+      "phenomenon": "Eclipse Ends",
+      "position_angle": "131.3",
+      "time": "10:23:35.5",
+      "vertex_angle": "156.2"
+     }
+    ],
+    "magnitude": "0.973",
+    "month": 10,
+    "obscuration": "90.3%",
+    "year": 2005
+   },
+   "type": "Feature"
+  },
+  "https://aa.usno.navy.mil/api/eclipses/solar/date?date=2005-4-8&coords=-10.567,-118.985&height=0": {
+   "apiversion": "4.0.1",
+   "geometry": {
+    "coordinates": [
+     -118.985,
+     -10.567
+    ],
+    "height": "0m",
+    "type": "Point"
+   },
+   "properties": {
+    "day": 8,
+    "delta_t": "64.8s",
+    "description": "Sun in Total Eclipse at this Location",
+    "duration": "3h 07m 52.1s",
+    "duration_of_totality": "0m 44.1s",
+    "event": "Solar Eclipse of 2005 April 08",
+    "local_data": [
+     {
+      "altitude": "67.2",
+      "azimuth": "38.3",
+      "day": "8",
+      "phenomenon": "Eclipse Begins",
+      "position_angle": "221.6",
+      "time": "19:01:38.6",
+      "vertex_angle": "3.4"
+     },
+     {
+      "altitude": "69.7",
+      "azimuth": "332.1",
+      "day": "8",
+      "phenomenon": "Totality Begins",
+      "position_angle": "42.6",
+      "time": "20:35:23.6",
+      "vertex_angle": "249.8"
+     },
+     {
+      "altitude": "69.6",
+      "azimuth": "331.9",
+      "day": "8",
+      "phenomenon": "Maximum Eclipse",
+      "time": "20:35:44.8"
+     },
+     {
+      "altitude": "69.6",
+      "azimuth": "331.7",
+      "day": "8",
+      "phenomenon": "Totality Ends",
+      "position_angle": "222.5",
+      "time": "20:36:07.7",
+      "vertex_angle": "70.2"
+     },
+     {
+      "altitude": "52.5",
+      "azimuth": "297.5",
+      "day": "8",
+      "phenomenon": "Eclipse Ends",
+      "position_angle": "45.2",
+      "time": "22:09:30.7",
+      "vertex_angle": "286.7"
+     }
+    ],
+    "magnitude": "1.004",
+    "month": 4,
+    "obscuration": "100.0%",
+    "year": 2005
+   },
+   "type": "Feature"
+  },
+  "https://aa.usno.navy.mil/api/eclipses/solar/date?date=2010-7-11&coords=-27.15,-109.43&height=50": {
+   "apiversion": "4.0.1",
+   "geometry": {
+    "coordinates": [
+     -109.43,
+     -27.15
+    ],
+    "height": "50m",
+    "type": "Point"
+   },
+   "properties": {
+    "day": 11,
+    "delta_t": "66.2s",
+    "description": "Sun in Total Eclipse at this Location",
+    "duration": "2h 53m 38.6s",
+    "duration_of_totality": "4m 43.0s",
+    "event": "Solar Eclipse of 2010 July 11",
+    "local_data": [
+     {
+      "altitude": "39.7",
+      "azimuth": "12.9",
+      "day": "11",
+      "phenomenon": "Eclipse Begins",
+      "position_angle": "293.3",
+      "time": "18:40:36.6",
+      "vertex_angle": "100.7"
+     },
+     {
+      "altitude": "39.6",
+      "azimuth": "346.4",
+      "day": "11",
+      "phenomenon": "Totality Begins",
+      "position_angle": "128.7",
+      "time": "20:08:28.5",
+      "vertex_angle": "321.6"
+     },
+     {
+      "altitude": "39.5",
+      "azimuth": "345.7",
+      "day": "11",
+      "phenomenon": "Maximum Eclipse",
+      "time": "20:10:49.3"
+     },
+     {
+      "altitude": "39.4",
+      "azimuth": "345.0",
+      "day": "11",
+      "phenomenon": "Totality Ends",
+      "position_angle": "281.7",
+      "time": "20:13:11.6",
+      "vertex_angle": "115.9"
+     },
+     {
+      "altitude": "31.5",
+      "azimuth": "324.0",
+      "day": "11",
+      "phenomenon": "Eclipse Ends",
+      "position_angle": "116.0",
+      "time": "21:34:15.1",
+      "vertex_angle": "330.2"
+     }
+    ],
+    "magnitude": "1.022",
+    "month": 7,
+    "obscuration": "100.0%",
+    "year": 2010
+   },
+   "type": "Feature"
+  },
+  "https://aa.usno.navy.mil/api/eclipses/solar/date?date=2012-11-13&coords=-16.92,145.77&height=5": {
+   "apiversion": "4.0.1",
+   "geometry": {
+    "coordinates": [
+     145.77,
+     -16.92
+    ],
+    "height": "5m",
+    "type": "Point"
+   },
+   "properties": {
+    "day": 13,
+    "delta_t": "67.1s",
+    "description": "Sun in Total Eclipse at this Location",
+    "duration": "1h 55m 34.6s",
+    "duration_of_totality": "2m 01.8s",
+    "event": "Solar Eclipse of 2012 Nov. 13",
+    "local_data": [
+     {
+      "altitude": "1.5",
+      "azimuth": "108.6",
+      "day": "13",
+      "phenomenon": "Eclipse Begins",
+      "position_angle": "287.4",
+      "time": "19:44:46.4",
+      "vertex_angle": "34.8"
+     },
+     {
+      "altitude": "13.8",
+      "azimuth": "105.2",
+      "day": "13",
+      "phenomenon": "Totality Begins",
+      "position_angle": "124.9",
+      "time": "20:38:33.8",
+      "vertex_angle": "228.5"
+     },
+     {
+      "altitude": "14.0",
+      "azimuth": "105.1",
+      "day": "13",
+      "phenomenon": "Maximum Eclipse",
+      "time": "20:39:33.5"
+     },
+     {
+      "altitude": "14.2",
+      "azimuth": "105.1",
+      "day": "13",
+      "phenomenon": "Totality Ends",
+      "position_angle": "270.9",
+      "time": "20:40:35.5",
+      "vertex_angle": "14.5"
+     },
+     {
+      "altitude": "28.1",
+      "azimuth": "102.0",
+      "day": "13",
+      "phenomenon": "Eclipse Ends",
+      "position_angle": "108.4",
+      "time": "21:40:21.0",
+      "vertex_angle": "208.3"
+     }
+    ],
+    "magnitude": "1.013",
+    "month": 11,
+    "obscuration": "100.0%",
+    "year": 2012
+   },
+   "type": "Feature"
+  },
+  "https://aa.usno.navy.mil/api/eclipses/solar/date?date=2012-5-20&coords=49.5,-179.9&height=0": {
+   "apiversion": "4.0.1",
+   "geometry": {
+    "coordinates": [
+     -179.9,
+     49.5
+    ],
+    "height": "0m",
+    "type": "Point"
+   },
+   "properties": {
+    "day": 20,
+    "delta_t": "66.8s",
+    "description": "Sun in Annular Eclipse at this Location",
+    "duration": "3h 17m 01.0s",
+    "duration_of_annularity": "5m 41.8s",
+    "event": "Solar Eclipse of 2012 May 20",
+    "local_data": [
+     {
+      "altitude": "55.3",
+      "azimuth": "139.1",
+      "day": "20",
+      "phenomenon": "Eclipse Begins",
+      "position_angle": "258.8",
+      "time": "22:22:28.9",
+      "vertex_angle": "286.0"
+     },
+     {
+      "altitude": "60.7",
+      "azimuth": "180.8",
+      "day": "20",
+      "phenomenon": "Annularity Begins",
+      "position_angle": "87.3",
+      "time": "23:57:46.7",
+      "vertex_angle": "87.2"
+     },
+     {
+      "altitude": "60.7",
+      "azimuth": "182.1",
+      "day": "21",
+      "phenomenon": "Maximum Eclipse",
+      "time": "00:00:36.5"
+     },
+     {
+      "altitude": "60.7",
+      "azimuth": "183.5",
+      "day": "21",
+      "phenomenon": "Annularity Ends",
+      "position_angle": "253.9",
+      "time": "00:03:28.4",
+      "vertex_angle": "251.9"
+     },
+     {
+      "altitude": "54.2",
+      "azimuth": "224.4",
+      "day": "21",
+      "phenomenon": "Eclipse Ends",
+      "position_angle": "82.7",
+      "time": "01:39:29.9",
+      "vertex_angle": "54.0"
+     }
+    ],
+    "magnitude": "0.969",
+    "month": 5,
+    "obscuration": "89.2%",
+    "year": 2012
+   },
+   "type": "Feature"
+  },
+  "https://aa.usno.navy.mil/api/eclipses/solar/date?date=2012-5-20&coords=49.5,179.9&height=0": {
+   "apiversion": "4.0.1",
+   "geometry": {
+    "coordinates": [
+     179.9,
+     49.5
+    ],
+    "height": "0m",
+    "type": "Point"
+   },
+   "properties": {
+    "day": 20,
+    "delta_t": "66.8s",
+    "description": "Sun in Annular Eclipse at this Location",
+    "duration": "3h 16m 59.7s",
+    "duration_of_annularity": "5m 42.5s",
+    "event": "Solar Eclipse of 2012 May 20",
+    "local_data": [
+     {
+      "altitude": "55.2",
+      "azimuth": "138.7",
+      "day": "20",
+      "phenomenon": "Eclipse Begins",
+      "position_angle": "258.8",
+      "time": "22:22:08.8",
+      "vertex_angle": "286.2"
+     },
+     {
+      "altitude": "60.7",
+      "azimuth": "180.2",
+      "day": "20",
+      "phenomenon": "Annularity Begins",
+      "position_angle": "86.0",
+      "time": "23:57:22.3",
+      "vertex_angle": "86.3"
+     },
+     {
+      "altitude": "60.7",
+      "azimuth": "181.6",
+      "day": "21",
+      "phenomenon": "Maximum Eclipse",
+      "time": "00:00:12.6"
+     },
+     {
+      "altitude": "60.7",
+      "azimuth": "182.9",
+      "day": "21",
+      "phenomenon": "Annularity Ends",
+      "position_angle": "255.1",
+      "time": "00:03:04.9",
+      "vertex_angle": "253.5"
+     },
+     {
+      "altitude": "54.4",
+      "azimuth": "224.0",
+      "day": "21",
+      "phenomenon": "Eclipse Ends",
+      "position_angle": "82.7",
+      "time": "01:39:08.5",
+      "vertex_angle": "54.2"
+     }
+    ],
+    "magnitude": "0.969",
+    "month": 5,
+    "obscuration": "89.2%",
+    "year": 2012
+   },
+   "type": "Feature"
+  },
+  "https://aa.usno.navy.mil/api/eclipses/solar/date?date=2013-11-3&coords=0.39,9.45&height=10": {
+   "apiversion": "4.0.1",
+   "geometry": {
+    "coordinates": [
+     9.45,
+     0.39
+    ],
+    "height": "10m",
+    "type": "Point"
+   },
+   "properties": {
+    "day": 3,
+    "delta_t": "67.6s",
+    "description": "Sun in Partial Eclipse at this Location",
+    "duration": "3h 01m 40.8s",
+    "event": "Solar Eclipse of 2013 Nov. 03",
+    "local_data": [
+     {
+      "altitude": "67.3",
+      "azimuth": "225.9",
+      "day": "3",
+      "phenomenon": "Eclipse Begins",
+      "position_angle": "283.9",
+      "time": "12:12:35.2",
+      "vertex_angle": "236.2"
+     },
+     {
+      "altitude": "46.3",
+      "azimuth": "247.2",
+      "day": "3",
+      "phenomenon": "Maximum Eclipse",
+      "time": "13:50:48.3"
+     },
+     {
+      "altitude": "26.7",
+      "azimuth": "252.7",
+      "day": "3",
+      "phenomenon": "Eclipse Ends",
+      "position_angle": "101.2",
+      "time": "15:14:16.0",
+      "vertex_angle": "19.6"
+     }
+    ],
+    "magnitude": "0.982",
+    "month": 11,
+    "obscuration": "98.0%",
+    "year": 2013
+   },
+   "type": "Feature"
+  },
+  "https://aa.usno.navy.mil/api/eclipses/solar/date?date=2015-3-20&coords=41.9,12.5&height=50": {
+   "apiversion": "4.0.1",
+   "geometry": {
+    "coordinates": [
+     12.5,
+     41.9
+    ],
+    "height": "50m",
+    "type": "Point"
+   },
+   "properties": {
+    "day": 20,
+    "delta_t": "68.1s",
+    "description": "Sun in Partial Eclipse at this Location",
+    "duration": "2h 18m 50.4s",
+    "event": "Solar Eclipse of 2015 March 20",
+    "local_data": [
+     {
+      "altitude": "32.5",
+      "azimuth": "125.3",
+      "day": "20",
+      "phenomenon": "Eclipse Begins",
+      "position_angle": "268.8",
+      "time": "08:23:46.4",
+      "vertex_angle": "306.3"
+     },
+     {
+      "altitude": "41.5",
+      "azimuth": "143.3",
+      "day": "20",
+      "phenomenon": "Maximum Eclipse",
+      "time": "09:31:13.9"
+     },
+     {
+      "altitude": "47.2",
+      "azimuth": "167.1",
+      "day": "20",
+      "phenomenon": "Eclipse Ends",
+      "position_angle": "40.9",
+      "time": "10:42:36.8",
+      "vertex_angle": "50.6"
+     }
+    ],
+    "magnitude": "0.621",
+    "month": 3,
+    "obscuration": "53.8%",
+    "year": 2015
+   },
+   "type": "Feature"
+  },
+  "https://aa.usno.navy.mil/api/eclipses/solar/date?date=2015-3-20&coords=78.22,15.65&height=30": {
+   "apiversion": "4.0.1",
+   "geometry": {
+    "coordinates": [
+     15.65,
+     78.22
+    ],
+    "height": "30m",
+    "type": "Point"
+   },
+   "properties": {
+    "day": 20,
+    "delta_t": "68.1s",
+    "description": "Sun in Total Eclipse at this Location",
+    "duration": "2h 00m 27.0s",
+    "duration_of_totality": "2m 29.0s",
+    "event": "Solar Eclipse of 2015 March 20",
+    "local_data": [
+     {
+      "altitude": "10.1",
+      "azimuth": "151.2",
+      "day": "20",
+      "phenomenon": "Eclipse Begins",
+      "position_angle": "250.7",
+      "time": "09:11:53.2",
+      "vertex_angle": "256.3"
+     },
+     {
+      "altitude": "11.2",
+      "azimuth": "166.2",
+      "day": "20",
+      "phenomenon": "Totality Begins",
+      "position_angle": "80.0",
+      "time": "10:10:42.2",
+      "vertex_angle": "82.8"
+     },
+     {
+      "altitude": "11.3",
+      "azimuth": "166.5",
+      "day": "20",
+      "phenomenon": "Maximum Eclipse",
+      "time": "10:11:55.7"
+     },
+     {
+      "altitude": "11.3",
+      "azimuth": "166.8",
+      "day": "20",
+      "phenomenon": "Totality Ends",
+      "position_angle": "240.8",
+      "time": "10:13:11.2",
+      "vertex_angle": "243.5"
+     },
+     {
+      "altitude": "11.6",
+      "azimuth": "181.9",
+      "day": "20",
+      "phenomenon": "Eclipse Ends",
+      "position_angle": "70.2",
+      "time": "11:12:20.2",
+      "vertex_angle": "69.8"
+     }
+    ],
+    "magnitude": "1.018",
+    "month": 3,
+    "obscuration": "100.0%",
+    "year": 2015
+   },
+   "type": "Feature"
+  },
+  "https://aa.usno.navy.mil/api/eclipses/solar/date?date=2015-3-20&coords=89.5,0.0&height=0": {
+   "apiversion": "4.0.1",
+   "geometry": {
+    "coordinates": [
+     0.0,
+     89.5
+    ],
+    "height": "0m",
+    "type": "Point"
+   },
+   "properties": {
+    "day": 20,
+    "delta_t": "68.1s",
+    "description": "Sun in Total Eclipse at this Location",
+    "duration": "1h 50m 52.4s",
+    "duration_of_totality": "1m 56.1s",
+    "event": "Solar Eclipse of 2015 March 20",
+    "local_data": [
+     {
+      "altitude": "0.2",
+      "azimuth": "138.5",
+      "day": "20",
+      "phenomenon": "Eclipse Begins",
+      "position_angle": "251.6",
+      "time": "09:21:23.1",
+      "vertex_angle": "251.9"
+     },
+     {
+      "altitude": "0.2",
+      "azimuth": "152.1",
+      "day": "20",
+      "phenomenon": "Totality Begins",
+      "position_angle": "47.0",
+      "time": "10:15:50.2",
+      "vertex_angle": "47.3"
+     },
+     {
+      "altitude": "0.2",
+      "azimuth": "152.3",
+      "day": "20",
+      "phenomenon": "Maximum Eclipse",
+      "time": "10:16:47.4"
+     },
+     {
+      "altitude": "0.2",
+      "azimuth": "152.6",
+      "day": "20",
+      "phenomenon": "Totality Ends",
+      "position_angle": "277.2",
+      "time": "10:17:46.3",
+      "vertex_angle": "277.4"
+     },
+     {
+      "altitude": "0.3",
+      "azimuth": "166.2",
+      "day": "20",
+      "phenomenon": "Eclipse Ends",
+      "position_angle": "72.5",
+      "time": "11:12:15.4",
+      "vertex_angle": "72.7"
+     }
+    ],
+    "magnitude": "1.011",
+    "month": 3,
+    "obscuration": "100.0%",
+    "year": 2015
+   },
+   "type": "Feature"
+  },
+  "https://aa.usno.navy.mil/api/eclipses/solar/date?date=2017-8-21&coords=43.48,-110.76&height=1900": {
+   "apiversion": "4.0.1",
+   "geometry": {
+    "coordinates": [
+     -110.76,
+     43.48
+    ],
+    "height": "1900m",
+    "type": "Point"
+   },
+   "properties": {
+    "day": 21,
+    "delta_t": "69.4s",
+    "description": "Sun in Total Eclipse at this Location",
+    "duration": "2h 43m 44.8s",
+    "duration_of_totality": "2m 17.8s",
+    "event": "Solar Eclipse of 2017 Aug. 21",
+    "local_data": [
+     {
+      "altitude": "38.5",
+      "azimuth": "113.1",
+      "day": "21",
+      "phenomenon": "Eclipse Begins",
+      "position_angle": "287.0",
+      "time": "16:16:42.2",
+      "vertex_angle": "330.0"
+     },
+     {
+      "altitude": "50.3",
+      "azimuth": "134.4",
+      "day": "21",
+      "phenomenon": "Totality Begins",
+      "position_angle": "122.5",
+      "time": "17:34:52.4",
+      "vertex_angle": "154.6"
+     },
+     {
+      "altitude": "50.5",
+      "azimuth": "134.7",
+      "day": "21",
+      "phenomenon": "Maximum Eclipse",
+      "time": "17:36:00.2"
+     },
+     {
+      "altitude": "50.6",
+      "azimuth": "135.1",
+      "day": "21",
+      "phenomenon": "Totality Ends",
+      "position_angle": "274.3",
+      "time": "17:37:10.3",
+      "vertex_angle": "305.9"
+     },
+     {
+      "altitude": "57.9",
+      "azimuth": "168.2",
+      "day": "21",
+      "phenomenon": "Eclipse Ends",
+      "position_angle": "109.8",
+      "time": "19:00:27.0",
+      "vertex_angle": "118.6"
+     }
+    ],
+    "magnitude": "1.011",
+    "month": 8,
+    "obscuration": "100.0%",
+    "year": 2017
+   },
+   "type": "Feature"
+  },
+  "https://aa.usno.navy.mil/api/eclipses/solar/date?date=2019-12-26&coords=1.35,103.82&height=15": {
+   "apiversion": "4.0.1",
+   "geometry": {
+    "coordinates": [
+     103.82,
+     1.35
+    ],
+    "height": "15m",
+    "type": "Point"
+   },
+   "properties": {
+    "day": 26,
+    "delta_t": "70.7s",
+    "description": "Sun in Annular Eclipse at this Location",
+    "duration": "3h 51m 19.5s",
+    "duration_of_annularity": "1m 16.6s",
+    "event": "Solar Eclipse of 2019 Dec. 26",
+    "local_data": [
+     {
+      "altitude": "55.7",
+      "azimuth": "137.6",
+      "day": "26",
+      "phenomenon": "Eclipse Begins",
+      "position_angle": "280.2",
+      "time": "03:26:57.3",
+      "vertex_angle": "327.9"
+     },
+     {
+      "altitude": "64.9",
+      "azimuth": "189.7",
+      "day": "26",
+      "phenomenon": "Annularity Begins",
+      "position_angle": "26.4",
+      "time": "05:22:52.0",
+      "vertex_angle": "16.4"
+     },
+     {
+      "altitude": "64.9",
+      "azimuth": "190.0",
+      "day": "26",
+      "phenomenon": "Maximum Eclipse",
+      "time": "05:23:29.2"
+     },
+     {
+      "altitude": "64.8",
+      "azimuth": "190.4",
+      "day": "26",
+      "phenomenon": "Annularity Ends",
+      "position_angle": "345.1",
+      "time": "05:24:08.7",
+      "vertex_angle": "334.4"
+     },
+     {
+      "altitude": "49.2",
+      "azimuth": "230.6",
+      "day": "26",
+      "phenomenon": "Eclipse Ends",
+      "position_angle": "91.4",
+      "time": "07:18:16.8",
+      "vertex_angle": "34.3"
+     }
+    ],
+    "magnitude": "0.971",
+    "month": 12,
+    "obscuration": "94.2%",
+    "year": 2019
+   },
+   "type": "Feature"
+  },
+  "https://aa.usno.navy.mil/api/eclipses/solar/date?date=2019-7-2&coords=-29.26,-70.73&height=2400": {
+   "apiversion": "4.0.1",
+   "geometry": {
+    "coordinates": [
+     -70.73,
+     -29.26
+    ],
+    "height": "2400m",
+    "type": "Point"
+   },
+   "properties": {
+    "day": 2,
+    "delta_t": "70.4s",
+    "description": "Sun in Total Eclipse at this Location",
+    "duration": "2h 23m 24.2s",
+    "duration_of_totality": "1m 57.5s",
+    "event": "Solar Eclipse of 2019 July 02",
+    "local_data": [
+     {
+      "altitude": "25.5",
+      "azimuth": "319.8",
+      "day": "2",
+      "phenomenon": "Eclipse Begins",
+      "position_angle": "277.0",
+      "time": "19:23:52.6",
+      "vertex_angle": "134.6"
+     },
+     {
+      "altitude": "13.5",
+      "azimuth": "306.5",
+      "day": "2",
+      "phenomenon": "Totality Begins",
+      "position_angle": "56.9",
+      "time": "20:39:22.0",
+      "vertex_angle": "286.4"
+     },
+     {
+      "altitude": "13.3",
+      "azimuth": "306.4",
+      "day": "2",
+      "phenomenon": "Maximum Eclipse",
+      "time": "20:40:20.0"
+     },
+     {
+      "altitude": "13.2",
+      "azimuth": "306.2",
+      "day": "2",
+      "phenomenon": "Totality Ends",
+      "position_angle": "320.1",
+      "time": "20:41:19.5",
+      "vertex_angle": "189.8"
+     },
+     {
+      "altitude": "0.9",
+      "azimuth": "297.2",
+      "day": "2",
+      "phenomenon": "Eclipse Ends",
+      "position_angle": "99.3",
+      "time": "21:47:16.8",
+      "vertex_angle": "336.6"
+     }
+    ],
+    "magnitude": "1.006",
+    "month": 7,
+    "obscuration": "100.0%",
+    "year": 2019
+   },
+   "type": "Feature"
+  },
+  "https://aa.usno.navy.mil/api/eclipses/solar/date?date=2021-12-4&coords=-79.77,-83.2&height=700": {
+   "apiversion": "4.0.1",
+   "geometry": {
+    "coordinates": [
+     -83.2,
+     -79.77
+    ],
+    "height": "700m",
+    "type": "Point"
+   },
+   "properties": {
+    "day": 4,
+    "delta_t": "71.6s",
+    "description": "Sun in Total Eclipse at this Location",
+    "duration": "1h 43m 28.2s",
+    "duration_of_totality": "0m 48.4s",
+    "event": "Solar Eclipse of 2021 Dec. 04",
+    "local_data": [
+     {
+      "altitude": "12.8",
+      "azimuth": "158.5",
+      "day": "4",
+      "phenomenon": "Eclipse Begins",
+      "position_angle": "283.9",
+      "time": "06:53:52.1",
+      "vertex_angle": "99.9"
+     },
+     {
+      "altitude": "13.8",
+      "azimuth": "146.4",
+      "day": "4",
+      "phenomenon": "Totality Begins",
+      "position_angle": "167.1",
+      "time": "07:44:59.8",
+      "vertex_angle": "341.1"
+     },
+     {
+      "altitude": "13.8",
+      "azimuth": "146.3",
+      "day": "4",
+      "phenomenon": "Maximum Eclipse",
+      "time": "07:45:22.9"
+     },
+     {
+      "altitude": "13.9",
+      "azimuth": "146.2",
+      "day": "4",
+      "phenomenon": "Totality Ends",
+      "position_angle": "219.5",
+      "time": "07:45:48.2",
+      "vertex_angle": "33.4"
+     },
+     {
+      "altitude": "15.3",
+      "azimuth": "134.0",
+      "day": "4",
+      "phenomenon": "Eclipse Ends",
+      "position_angle": "102.5",
+      "time": "08:37:20.3",
+      "vertex_angle": "274.6"
+     }
+    ],
+    "magnitude": "1.002",
+    "month": 12,
+    "obscuration": "100.0%",
+    "year": 2021
+   },
+   "type": "Feature"
+  },
+  "https://aa.usno.navy.mil/api/eclipses/solar/date?date=2023-10-14&coords=35.08,-106.65&height=1620": {
+   "apiversion": "4.0.1",
+   "geometry": {
+    "coordinates": [
+     -106.65,
+     35.08
+    ],
+    "height": "1620m",
+    "type": "Point"
+   },
+   "properties": {
+    "day": 14,
+    "delta_t": "72.5s",
+    "description": "Sun in Annular Eclipse at this Location",
+    "duration": "2h 56m 10.6s",
+    "duration_of_annularity": "4m 47.0s",
+    "event": "Solar Eclipse of 2023 Oct. 14",
+    "local_data": [
+     {
+      "altitude": "22.6",
+      "azimuth": "118.8",
+      "day": "14",
+      "phenomenon": "Eclipse Begins",
+      "position_angle": "310.9",
+      "time": "15:13:11.6",
+      "vertex_angle": "357.4"
+     },
+     {
+      "altitude": "35.8",
+      "azimuth": "136.2",
+      "day": "14",
+      "phenomenon": "Annularity Begins",
+      "position_angle": "139.4",
+      "time": "16:34:30.0",
+      "vertex_angle": "174.4"
+     },
+     {
+      "altitude": "36.1",
+      "azimuth": "136.8",
+      "day": "14",
+      "phenomenon": "Maximum Eclipse",
+      "time": "16:36:52.6"
+     },
+     {
+      "altitude": "36.5",
+      "azimuth": "137.4",
+      "day": "14",
+      "phenomenon": "Annularity Ends",
+      "position_angle": "305.9",
+      "time": "16:39:17.0",
+      "vertex_angle": "340.1"
+     },
+     {
+      "altitude": "45.5",
+      "azimuth": "164.7",
+      "day": "14",
+      "phenomenon": "Eclipse Ends",
+      "position_angle": "133.9",
+      "time": "18:09:22.2",
+      "vertex_angle": "146.8"
+     }
+    ],
+    "magnitude": "0.970",
+    "month": 10,
+    "obscuration": "89.7%",
+    "year": 2023
+   },
+   "type": "Feature"
+  },
+  "https://aa.usno.navy.mil/api/eclipses/solar/date?date=2023-4-20&coords=-21.93,114.12&height=10": {
+   "apiversion": "4.0.1",
+   "geometry": {
+    "coordinates": [
+     114.12,
+     -21.93
+    ],
+    "height": "10m",
+    "type": "Point"
+   },
+   "properties": {
+    "day": 20,
+    "delta_t": "72.3s",
+    "description": "Sun in Total Eclipse at this Location",
+    "duration": "2h 57m 58.9s",
+    "duration_of_totality": "0m 55.7s",
+    "event": "Solar Eclipse of 2023 April 20",
+    "local_data": [
+     {
+      "altitude": "42.5",
+      "azimuth": "48.9",
+      "day": "20",
+      "phenomenon": "Eclipse Begins",
+      "position_angle": "225.9",
+      "time": "02:04:28.5",
+      "vertex_angle": "0.2"
+     },
+     {
+      "altitude": "54.2",
+      "azimuth": "22.5",
+      "day": "20",
+      "phenomenon": "Totality Begins",
+      "position_angle": "15.0",
+      "time": "03:29:44.7",
+      "vertex_angle": "173.4"
+     },
+     {
+      "altitude": "54.3",
+      "azimuth": "22.4",
+      "day": "20",
+      "phenomenon": "Maximum Eclipse",
+      "time": "03:30:11.4"
+     },
+     {
+      "altitude": "54.3",
+      "azimuth": "22.2",
+      "day": "20",
+      "phenomenon": "Totality Ends",
+      "position_angle": "255.3",
+      "time": "03:30:40.4",
+      "vertex_angle": "54.1"
+     },
+     {
+      "altitude": "55.2",
+      "azimuth": "342.7",
+      "day": "20",
+      "phenomenon": "Eclipse Ends",
+      "position_angle": "46.1",
+      "time": "05:02:27.4",
+      "vertex_angle": "242.1"
+     }
+    ],
+    "magnitude": "1.003",
+    "month": 4,
+    "obscuration": "100.0%",
+    "year": 2023
+   },
+   "type": "Feature"
+  },
+  "https://aa.usno.navy.mil/api/eclipses/solar/date?date=2024-4-8&coords=40.71,-74.0&height=10": {
+   "apiversion": "4.0.1",
+   "geometry": {
+    "coordinates": [
+     -74.0,
+     40.71
+    ],
+    "height": "10m",
+    "type": "Point"
+   },
+   "properties": {
+    "day": 8,
+    "delta_t": "72.8s",
+    "description": "Sun in Partial Eclipse at this Location",
+    "duration": "2h 25m 46.8s",
+    "event": "Solar Eclipse of 2024 April 08",
+    "local_data": [
+     {
+      "altitude": "53.1",
+      "azimuth": "211.1",
+      "day": "8",
+      "phenomenon": "Eclipse Begins",
+      "position_angle": "238.9",
+      "time": "18:10:32.8",
+      "vertex_angle": "215.8"
+     },
+     {
+      "altitude": "43.4",
+      "azimuth": "235.1",
+      "day": "8",
+      "phenomenon": "Maximum Eclipse",
+      "time": "19:25:30.5"
+     },
+     {
+      "altitude": "31.4",
+      "azimuth": "251.3",
+      "day": "8",
+      "phenomenon": "Eclipse Ends",
+      "position_angle": "49.6",
+      "time": "20:36:19.6",
+      "vertex_angle": "3.2"
+     }
+    ],
+    "magnitude": "0.911",
+    "month": 4,
+    "obscuration": "89.9%",
+    "year": 2024
+   },
+   "type": "Feature"
+  },
+  "https://aa.usno.navy.mil/api/eclipses/solar/date?date=2026-8-12&coords=39.47,-0.38&height=15": {
+   "apiversion": "4.0.1",
+   "geometry": {
+    "coordinates": [
+     -0.38,
+     39.47
+    ],
+    "height": "15m",
+    "type": "Point"
+   },
+   "properties": {
+    "day": 12,
+    "delta_t": "74.0s",
+    "description": "Sun in Total Eclipse at this Location",
+    "duration": "1h 22m 56.2s",
+    "duration_of_totality": "1m 01.0s",
+    "event": "Solar Eclipse of 2026 Aug. 12",
+    "local_data": [
+     {
+      "altitude": "14.7",
+      "azimuth": "277.2",
+      "day": "12",
+      "phenomenon": "Eclipse Begins",
+      "position_angle": "299.3",
+      "time": "17:38:21.6",
+      "vertex_angle": "246.9"
+     },
+     {
+      "altitude": "4.5",
+      "azimuth": "285.5",
+      "day": "12",
+      "phenomenon": "Totality Begins",
+      "position_angle": "170.2",
+      "time": "18:32:25.7",
+      "vertex_angle": "119.8"
+     },
+     {
+      "altitude": "4.4",
+      "azimuth": "285.6",
+      "day": "12",
+      "phenomenon": "Maximum Eclipse",
+      "time": "18:32:55.2"
+     },
+     {
+      "altitude": "4.3",
+      "azimuth": "285.7",
+      "day": "12",
+      "phenomenon": "Totality Ends",
+      "position_angle": "244.6",
+      "time": "18:33:26.7",
+      "vertex_angle": "194.4"
+     },
+     {
+      "altitude": "----",
+      "azimuth": "290.0",
+      "day": "12",
+      "phenomenon": "Sunset",
+      "time": "19:01"
+     }
+    ],
+    "magnitude": "1.003",
+    "month": 8,
+    "obscuration": "100.0%",
+    "year": 2026
+   },
+   "type": "Feature"
+  },
+  "https://aa.usno.navy.mil/api/eclipses/solar/date?date=2026-8-12&coords=43.9065,-4.0&height=0": {
+   "apiversion": "4.0.1",
+   "geometry": {
+    "coordinates": [
+     -4.0,
+     43.9065
+    ],
+    "height": "0m",
+    "type": "Point"
+   },
+   "properties": {
+    "day": 12,
+    "delta_t": "74.0s",
+    "description": "Sun in Total Eclipse at this Location",
+    "duration": "1h 48m 57.8s",
+    "duration_of_totality": "0m 14.8s",
+    "event": "Solar Eclipse of 2026 Aug. 12",
+    "local_data": [
+     {
+      "altitude": "19.2",
+      "azimuth": "272.3",
+      "day": "12",
+      "phenomenon": "Eclipse Begins",
+      "position_angle": "298.1",
+      "time": "17:30:31.1",
+      "vertex_angle": "250.0"
+     },
+     {
+      "altitude": "9.2",
+      "azimuth": "281.7",
+      "day": "12",
+      "phenomenon": "Totality Begins",
+      "position_angle": "36.3",
+      "time": "18:26:35.6",
+      "vertex_angle": "349.4"
+     },
+     {
+      "altitude": "9.2",
+      "azimuth": "281.7",
+      "day": "12",
+      "phenomenon": "Maximum Eclipse",
+      "time": "18:26:42.4"
+     },
+     {
+      "altitude": "9.2",
+      "azimuth": "281.7",
+      "day": "12",
+      "phenomenon": "Totality Ends",
+      "position_angle": "20.5",
+      "time": "18:26:50.4",
+      "vertex_angle": "333.6"
+     },
+     {
+      "altitude": "0.1",
+      "azimuth": "290.7",
+      "day": "12",
+      "phenomenon": "Eclipse Ends",
+      "position_angle": "118.0",
+      "time": "19:19:28.8",
+      "vertex_angle": "73.7"
+     }
+    ],
+    "magnitude": "1.000",
+    "month": 8,
+    "obscuration": "100.0%",
+    "year": 2026
+   },
+   "type": "Feature"
+  },
+  "https://aa.usno.navy.mil/api/eclipses/solar/date?date=2026-8-12&coords=43.9265,-4.0&height=0": {
+   "apiversion": "4.0.1",
+   "geometry": {
+    "coordinates": [
+     -4.0,
+     43.9265
+    ],
+    "height": "0m",
+    "type": "Point"
+   },
+   "properties": {
+    "day": 12,
+    "delta_t": "74.0s",
+    "description": "Sun in Total Eclipse at this Location",
+    "duration": "1h 48m 58.1s",
+    "duration_of_totality": "0m 02.7s",
+    "event": "Solar Eclipse of 2026 Aug. 12",
+    "local_data": [
+     {
+      "altitude": "19.2",
+      "azimuth": "272.3",
+      "day": "12",
+      "phenomenon": "Eclipse Begins",
+      "position_angle": "298.1",
+      "time": "17:30:28.9",
+      "vertex_angle": "250.0"
+     },
+     {
+      "altitude": "9.2",
+      "azimuth": "281.7",
+      "day": "12",
+      "phenomenon": "Totality Begins",
+      "position_angle": "32.0",
+      "time": "18:26:37.6",
+      "vertex_angle": "345.1"
+     },
+     {
+      "altitude": "9.2",
+      "azimuth": "281.7",
+      "day": "12",
+      "phenomenon": "Maximum Eclipse",
+      "time": "18:26:40.4"
+     },
+     {
+      "altitude": "9.2",
+      "azimuth": "281.7",
+      "day": "12",
+      "phenomenon": "Totality Ends",
+      "position_angle": "29.1",
+      "time": "18:26:40.4",
+      "vertex_angle": "342.2"
+     },
+     {
+      "altitude": "0.1",
+      "azimuth": "290.7",
+      "day": "12",
+      "phenomenon": "Eclipse Ends",
+      "position_angle": "118.0",
+      "time": "19:19:27.1",
+      "vertex_angle": "73.8"
+     }
+    ],
+    "magnitude": "1.000",
+    "month": 8,
+    "obscuration": "100.0%",
+    "year": 2026
+   },
+   "type": "Feature"
+  },
+  "https://aa.usno.navy.mil/api/eclipses/solar/date?date=2026-8-12&coords=64.15,-21.94&height=10": {
+   "apiversion": "4.0.1",
+   "geometry": {
+    "coordinates": [
+     -21.94,
+     64.15
+    ],
+    "height": "10m",
+    "type": "Point"
+   },
+   "properties": {
+    "day": 12,
+    "delta_t": "74.0s",
+    "description": "Sun in Total Eclipse at this Location",
+    "duration": "2h 00m 24.5s",
+    "duration_of_totality": "1m 04.2s",
+    "event": "Solar Eclipse of 2026 Aug. 12",
+    "local_data": [
+     {
+      "altitude": "30.6",
+      "azimuth": "237.4",
+      "day": "12",
+      "phenomenon": "Eclipse Begins",
+      "position_angle": "298.2",
+      "time": "16:47:09.5",
+      "vertex_angle": "275.9"
+     },
+     {
+      "altitude": "24.6",
+      "azimuth": "252.6",
+      "day": "12",
+      "phenomenon": "Totality Begins",
+      "position_angle": "56.6",
+      "time": "17:48:10.8",
+      "vertex_angle": "31.2"
+     },
+     {
+      "altitude": "24.5",
+      "azimuth": "252.7",
+      "day": "12",
+      "phenomenon": "Maximum Eclipse",
+      "time": "17:48:42.0"
+     },
+     {
+      "altitude": "24.4",
+      "azimuth": "252.9",
+      "day": "12",
+      "phenomenon": "Totality Ends",
+      "position_angle": "0.9",
+      "time": "17:49:15.0",
+      "vertex_angle": "335.4"
+     },
+     {
+      "altitude": "18.2",
+      "azimuth": "266.4",
+      "day": "12",
+      "phenomenon": "Eclipse Ends",
+      "position_angle": "119.1",
+      "time": "18:47:34.0",
+      "vertex_angle": "92.4"
+     }
+    ],
+    "magnitude": "1.002",
+    "month": 8,
+    "obscuration": "100.0%",
+    "year": 2026
+   },
+   "type": "Feature"
+  }
+ },
+ "source": "https://aa.usno.navy.mil/api/eclipses/solar/date"
+}

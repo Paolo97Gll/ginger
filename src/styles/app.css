@@ -1,0 +1,1202 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+/* No double-tap zoom (the pinch is blocked in the viewport meta and in src/app/noZoom.ts); panning still works. */
+html,
+body,
+.content {
+  touch-action: manipulation;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: calc(env(safe-area-inset-top) + 1.25rem) var(--page-pad) var(--page-pad);
+}
+
+.card {
+  background: var(--surf);
+  border-radius: var(--r-card);
+  padding: var(--card-pad);
+}
+
+.card + .card {
+  margin-top: var(--gap);
+}
+
+/* Subsection title inside a card (the card title itself is the muted label below). */
+.card h3 {
+  margin: 0 0 var(--gap-s);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* The one description style: muted, small, same leading (also .setting-hint, .cell-sub and the other captions). */
+.muted {
+  color: var(--mut);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.tabbar {
+  display: flex;
+  border-top: 1px solid var(--line);
+  padding: 4px 4px calc(env(safe-area-inset-bottom) + 4px);
+  background: var(--bg);
+}
+
+.tab {
+  flex: 1;
+  min-height: var(--control-h);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 0;
+  background: none;
+  color: var(--mut);
+  font: inherit;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tab svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tab[aria-current='page'] {
+  color: var(--acc);
+}
+
+/* The navigation comes first in the DOM; on narrow screens it is shown last (bottom bar). */
+.tabbar {
+  order: 1;
+}
+
+.brand {
+  display: none;
+}
+
+/* Screens */
+.title {
+  /* The extra leading is pulled back out, so the stack of titles keeps its former rhythm. */
+  margin: -0.125em 0;
+  font-size: 2rem;
+  font-weight: 700;
+  /* Tall enough for the descenders (g, q), which the clamp's overflow would otherwise cut. */
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  /* At most two lines. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.subtitle {
+  margin: 0.25rem 0 0;
+  color: var(--mut);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dot-ok {
+  color: var(--ok);
+}
+
+.dot-idle {
+  color: var(--mut);
+}
+
+/* Header of every screen: title block, with an optional back button or controls beside it. */
+.detail-head {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--gap-s);
+}
+
+/* The back button hangs into the page margin, so its icon lines up with the content edge. */
+.detail-back {
+  flex: none;
+  margin-inline-start: calc(-1 * var(--gap-s));
+}
+
+.today-title,
+.detail-title {
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+
+.date-pick {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: 0;
+  min-height: var(--control-h);
+  padding: 0 0.625rem;
+  color: var(--fg);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.date-label {
+  font-variant-numeric: tabular-nums;
+}
+
+.date-pick svg,
+.time-pick svg,
+.when-reset svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The real input covers the label: invisible, but the thing that gets focus, taps and keyboard. */
+.date-pick input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.date-pick:focus-within {
+  outline: 2px solid var(--acc);
+  outline-offset: -2px;
+  border-radius: var(--r-pill);
+}
+
+.icon-btn {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--mut);
+  width: var(--control-h);
+  height: var(--control-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+}
+
+.icon-btn svg,
+.chevron svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.today > * + *,
+.settings > * + *,
+.detail > * + * {
+  margin-top: var(--gap);
+}
+
+/* Blocks are spaced by margin-top only: paragraphs must not add their own bottom margin on top of it. */
+.today > *,
+.settings > *,
+.detail > * {
+  margin-bottom: 0;
+}
+
+/* Paragraphs of description: the same step above them (zero specificity, so a stack's own spacing still wins). */
+:where(p.muted, p.setting-hint) {
+  margin: var(--gap-s) 0 0;
+}
+
+.card h2 + p.muted,
+.card h2 + p.setting-hint {
+  margin-top: 0;
+}
+
+.cell-label + p.muted {
+  margin-top: 0.375rem;
+}
+
+:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+
+/* Grids of cells: auto-fit with a minimum width in rem, so they reflow on narrow screens and with larger text. */
+.cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  background: var(--surf);
+  border-radius: var(--r-card);
+  overflow: hidden;
+}
+
+.cells-current {
+  container-type: inline-size;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+}
+
+/* Too narrow for three columns: the odd one out takes the whole last row instead of leaving a hole. */
+@container (max-width: 19.49rem) {
+  .cells-current > .cell:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+.cell {
+  min-width: 0;
+  padding: var(--card-pad);
+  /* A cell paints over the divider of the one before it, so every divider is exactly 1px. */
+  background: var(--surf);
+  box-shadow: 0 0 0 1px var(--line);
+  color: inherit;
+  text-align: start;
+  font: inherit;
+}
+
+.cell-span {
+  grid-column: 1 / -1;
+}
+
+/* Every card or cell title: same style, same top and left offset (the card padding), same row height. */
+.cell-label,
+.card-head,
+.card h2 {
+  min-height: 1.25rem;
+  line-height: 1.25rem;
+  color: var(--mut);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.card h2 {
+  margin: 0 0 var(--gap-s);
+}
+
+.cell-label,
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cell-main {
+  margin-top: 0.375rem;
+}
+
+.cell-sub {
+  margin-top: 0.25rem;
+  color: var(--mut);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.tone-gold {
+  color: var(--gold);
+}
+
+.tone-blue {
+  color: var(--blue);
+}
+
+/* Value display: mono number with a small UI-font unit; the font size follows the cell width (container query). */
+.value-cell {
+  container-type: inline-size;
+}
+
+.value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25em;
+  white-space: nowrap;
+  font-size: clamp(1rem, 22cqi, 2.25rem);
+  line-height: 1.15;
+}
+
+.value-long {
+  font-size: clamp(0.9rem, 13cqi, 1.75rem);
+}
+
+.value-num {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.value-unit {
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: 0.45em;
+  color: var(--mut);
+}
+
+.time-value {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.4rem;
+}
+
+.time-offset {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--mut);
+  white-space: nowrap;
+}
+
+.phase-name {
+  display: block;
+  font-size: clamp(0.95rem, 17cqi, 1.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+/* Long names (Astronomico) shrink instead of breaking inside the word. */
+.phase-name-long {
+  font-size: clamp(0.75rem, 12cqi, 1.5rem);
+  overflow-wrap: normal;
+}
+
+/*
+ * Day and time controls under the place title. The frame and its label line exist in both modes with the same size
+ * (exploring only colours them), so nothing moves when entering or leaving the exploration.
+ */
+.when {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-s);
+  margin-top: var(--gap);
+  padding: 2.125rem var(--gap-s) var(--gap-s);
+  /* Same size in both modes; only the exploring state draws the border (like the other panels, none otherwise). */
+  border: 1px solid transparent;
+  border-radius: var(--r-card);
+  background: var(--surf);
+}
+
+.when-exploring {
+  border-color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 12%, transparent);
+}
+
+.when-exploring .when-state {
+  color: var(--acc);
+}
+
+.when-state {
+  position: absolute;
+  top: 0.625rem;
+  left: var(--gap);
+  color: var(--mut);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* The date takes what the two fixed-width arrows leave, so the arrows stay put whatever the date reads. */
+.when-day {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: stretch;
+  height: var(--control-h);
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+}
+
+.when-day .icon-btn {
+  flex: none;
+  width: 2.75rem;
+  height: auto;
+  border-radius: 0;
+  color: var(--fg);
+}
+
+.when-day .icon-btn:first-child {
+  border-right: 1px solid var(--line);
+}
+
+.when-day .icon-btn:last-child {
+  border-left: 1px solid var(--line);
+}
+
+.when-day .icon-btn:active {
+  background: var(--line);
+}
+
+.when-day .icon-btn:focus-visible {
+  outline-offset: -2px;
+}
+
+.time-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: var(--control-h);
+  padding: 0 var(--gap);
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+/* WebKit gives native time inputs their own height, padding and colour: flatten them. */
+.time-pick input {
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  height: 1.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  background: transparent;
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+  font: inherit;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  line-height: 1.5rem;
+}
+
+.time-pick input::-webkit-datetime-edit,
+.time-pick input::-webkit-datetime-edit-fields-wrapper,
+.time-pick input::-webkit-date-and-time-value {
+  margin: 0;
+  padding: 0;
+  text-align: start;
+  line-height: 1.5rem;
+}
+
+/* The icon of the group stands in for the browser's own one. */
+.time-pick input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+/* A normal button (see .btn), always there: secondary and disabled while following the clock, primary while exploring. */
+.when-reset {
+  margin: 0 0 0 auto;
+}
+
+/* Wide screens: stepper, time and back button on one line. */
+@media (min-width: 40rem) {
+  .when {
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .when-day {
+    flex: none;
+    width: 20rem;
+  }
+
+  .when-reset {
+    margin-left: 0;
+  }
+}
+
+.wheel-hint {
+  margin: 0 0 var(--gap-s);
+  padding: 0;
+}
+
+/* Cards */
+/* A title row that opens something: it bleeds over the card padding so the whole row is a touch target (44px). */
+.card-head {
+  appearance: none;
+  -webkit-appearance: none;
+  width: calc(100% + 2 * var(--card-pad));
+  margin: calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad)) 0;
+  padding: var(--card-pad) var(--card-pad) var(--gap-s);
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* Only the Today card opens the detail. */
+.today .wheel-card {
+  cursor: pointer;
+}
+
+.chevron {
+  display: flex;
+}
+
+.magic-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.magic-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem var(--gap);
+  padding: var(--row-pad) 0;
+}
+
+.magic-row + .magic-row {
+  border-top: 1px solid var(--line);
+}
+
+.dot {
+  flex: none;
+}
+
+.dot-golden,
+.dot-blue {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: var(--r-pill);
+}
+
+.dot-golden {
+  background: var(--gold);
+}
+
+.dot-blue {
+  background: var(--blue);
+}
+
+.magic-name {
+  flex: 1 1 6rem;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.magic-period {
+  color: var(--mut);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.magic-range {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.magic-status {
+  /* One width for every row, so the time ranges line up whatever the status reads. */
+  width: 5.5rem;
+  margin-inline-start: auto;
+  text-align: end;
+  color: var(--mut);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.magic-now {
+  color: var(--acc);
+  font-weight: 700;
+}
+
+/* First launch and error states */
+.welcome {
+  padding-top: 2rem;
+}
+
+.welcome-body {
+  margin: var(--gap) 0 var(--card-pad);
+  color: var(--mut);
+  line-height: 1.45;
+}
+
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-s);
+}
+
+.btn {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: var(--control-h);
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: var(--r-pill);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.25rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.btn-primary {
+  background: var(--acc);
+  color: var(--accfg);
+}
+
+.btn-secondary {
+  background: var(--surf);
+  color: var(--fg);
+}
+
+.card .btn-secondary,
+.when .btn-secondary {
+  background: var(--bg);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.city-search {
+  margin-top: var(--gap);
+}
+
+.search-input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 0 var(--card-pad);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surf);
+  color: var(--fg);
+  font: inherit;
+}
+
+.search-results {
+  list-style: none;
+  margin: var(--gap-s) 0 0;
+  padding: 0;
+  border-radius: var(--r-card);
+  background: var(--surf);
+  overflow: hidden;
+}
+
+.search-result {
+  appearance: none;
+  width: 100%;
+  min-height: var(--control-h);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--gap);
+  padding: var(--row-pad) var(--card-pad);
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.search-results li:first-child .search-result {
+  border-top: 0;
+}
+
+.search-name {
+  font-weight: 600;
+}
+
+.search-detail,
+.search-empty {
+  color: var(--mut);
+  font-size: 0.8125rem;
+}
+
+/* Settings */
+.setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-s) 1rem;
+  width: 100%;
+  min-height: var(--control-h);
+  padding: var(--row-pad) 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+.setting + .setting {
+  border-top: 1px solid var(--line);
+}
+
+.setting-toggle {
+  cursor: pointer;
+  flex-wrap: nowrap;
+}
+
+.setting-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.setting-hint {
+  color: var(--mut);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.setting-label {
+  font-weight: 500;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.setting-value:has(+ .setting-place-detail) {
+  margin-bottom: 0.125rem;
+}
+
+.setting-place-detail {
+  margin: 0 0 var(--gap);
+  overflow-wrap: anywhere;
+}
+
+.setting-value {
+  margin: 0 0 var(--gap);
+  font-size: 1.125rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.switch {
+  flex: none;
+  position: relative;
+  width: 2.75rem;
+  height: 1.625rem;
+  border-radius: var(--r-pill);
+  background: var(--line);
+  transition: background 0.15s;
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 0.1875rem;
+  left: 0.1875rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  transition: transform 0.15s;
+}
+
+[aria-checked='true'] > .switch {
+  background: var(--acc);
+}
+
+[aria-checked='true'] > .switch::after {
+  transform: translateX(1.125rem);
+}
+
+.setting-choice {
+  container-type: inline-size;
+  display: block;
+}
+
+.setting-choice > .setting-label {
+  display: block;
+  margin-bottom: var(--gap-s);
+}
+
+.setting-choice > .setting-hint {
+  display: block;
+  margin-top: var(--gap-s);
+  overflow-wrap: anywhere;
+}
+
+/* Equal-width segments on one row; three of them stack when the card is too narrow for their labels. */
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  padding: 0.1875rem;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+}
+
+@container (max-width: 15rem) {
+  .segmented:has(> :nth-child(3)) {
+    grid-auto-flow: row;
+  }
+}
+
+.segmented button {
+  appearance: none;
+  -webkit-appearance: none;
+  /* The row (padding included) is as tall as the other controls. */
+  min-height: calc(var(--control-h) - 0.375rem);
+  padding: 0 0.375rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--mut);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.segmented button[aria-checked='true'] {
+  background: var(--acc);
+  color: var(--accfg);
+}
+
+/* Selection list: one row per choice with its description all visible. */
+.option-list {
+  margin: 0;
+}
+
+.option {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: var(--control-h);
+  padding: var(--row-pad) 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.option-title {
+  font-weight: 500;
+}
+
+.option-mark {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--line);
+  border-radius: var(--r-pill);
+}
+
+.option[aria-checked='true'] .option-mark {
+  border-color: var(--acc);
+  background: radial-gradient(circle, var(--acc) 0 45%, transparent 50%);
+}
+
+.option[aria-checked='true'] .option-title {
+  color: var(--acc);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch,
+  .switch::after {
+    transition: none;
+  }
+}
+
+/* Pointer devices only, so touch screens never get sticky hover states. */
+@media (hover: hover) {
+  .icon-btn:hover {
+    background: var(--surf);
+    color: var(--fg);
+  }
+
+  .when-day .icon-btn:hover {
+    background: var(--line);
+  }
+
+  .tab:hover:not([aria-current='page']) {
+    color: var(--fg);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.1);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--fg) 8%, var(--surf));
+  }
+
+  .card .btn-secondary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--fg) 8%, var(--bg));
+  }
+
+  .search-result:hover {
+    background: color-mix(in srgb, var(--fg) 6%, var(--surf));
+  }
+
+  .segmented button:hover:not([aria-checked='true']) {
+    color: var(--fg);
+  }
+
+  .option:hover {
+    background: color-mix(in srgb, var(--fg) 4%, transparent);
+  }
+
+  .setting-toggle:hover .setting-label {
+    color: var(--acc);
+  }
+
+  .wheel-card:hover {
+    background: color-mix(in srgb, var(--fg) 4%, var(--surf));
+  }
+}
+
+/* Keep the focus ring of the card headers inside the clipped (overflow hidden) grids. */
+.cells .card-head:focus-visible {
+  outline-offset: -2px;
+}
+
+/*
+ * Medium screens and up (tablet, desktop): the tab bar becomes a side rail and the content a centred column.
+ * Nothing in the next blocks applies below 48rem, so the narrow layout above is the whole mobile design.
+ */
+@media (min-width: 48rem) {
+  .shell {
+    flex-direction: row;
+  }
+
+  .tabbar {
+    order: 0;
+    flex: none;
+    flex-direction: column;
+    gap: 0.25rem;
+    width: 5.5rem;
+    border-top: 0;
+    border-inline-end: 1px solid var(--line);
+    padding: calc(env(safe-area-inset-top) + 1rem) 0.5rem 1rem calc(env(safe-area-inset-left) + 0.5rem);
+    overflow-y: auto;
+  }
+
+  .tab {
+    flex: none;
+    min-height: 4rem;
+    border-radius: var(--r-card);
+  }
+
+  .tab[aria-current='page'] {
+    background: var(--surf);
+  }
+
+  .content {
+    min-width: 0;
+    padding: calc(env(safe-area-inset-top) + 1.5rem) calc(env(safe-area-inset-right) + 2rem) 2rem 2rem;
+  }
+
+  .content > * {
+    margin-inline: auto;
+    max-width: 40rem;
+  }
+
+  .welcome {
+    max-width: 30rem;
+    margin-top: clamp(0rem, 10vh, 6rem);
+    padding: 2rem;
+    border-radius: var(--r-card);
+    background: var(--surf);
+  }
+
+  .welcome .btn-secondary,
+  .card .btn-secondary {
+    background: var(--bg);
+  }
+
+  .welcome .search-input,
+  .welcome .search-results,
+  .card .search-input,
+  .card .search-results {
+    background: var(--bg);
+  }
+
+  .search-results {
+    max-height: min(22rem, 45vh);
+    overflow-y: auto;
+  }
+}
+
+/* Wide tablets (iPad landscape) and desktop: dashboard in two columns. */
+@media (min-width: 64rem) {
+  .content > .today {
+    max-width: 76rem;
+  }
+
+  .content > .settings {
+    max-width: 60rem;
+  }
+
+  .today {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto auto 1fr;
+    gap: var(--gap);
+    align-items: start;
+  }
+
+  .today > * {
+    margin-top: 0;
+  }
+
+  .today-head {
+    grid-column: 1 / -1;
+  }
+
+  .today .wheel-card {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+    align-self: stretch;
+  }
+
+  .today .cells-current {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .today .cells:not(.cells-current) {
+    grid-column: 2;
+    grid-row: 3;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* A lone cell between full-width ones (polar days) takes the whole row instead of leaving a hole. */
+  .cells > .cell-span + .cell:not(.cell-span):has(+ .cell-span),
+  .cells > .cell:first-child:not(.cell-span):has(+ .cell-span) {
+    grid-column: 1 / -1;
+  }
+
+  .settings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+
+  .settings > *,
+  .settings > .card {
+    margin-top: 0;
+  }
+
+  .settings > .title {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Large desktop: the rail grows into a sidebar with the app name and labels beside the icons. */
+@media (min-width: 72rem) {
+  .tabbar {
+    width: 15rem;
+    padding-inline: calc(env(safe-area-inset-left) + 1rem) 1rem;
+  }
+
+  .brand {
+    display: block;
+    padding: 0.25rem 0.875rem 1.25rem;
+    color: var(--acc);
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .tab {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.75rem;
+    min-height: var(--control-h);
+    padding: 0 0.875rem;
+    border-radius: var(--r-pill);
+    font-size: 0.9375rem;
+  }
+}

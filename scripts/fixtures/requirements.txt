@@ -1,0 +1,3 @@
+astral ~= 3.2
+skyfield ~= 1.55
+tzdata ~= 2026.6

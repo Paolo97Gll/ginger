@@ -1,0 +1,76 @@
+/* Design tokens: source of truth for the whole UI (light first, dark overrides below). */
+:root {
+  color-scheme: light dark;
+
+  --bg: #ffffff;
+  --fg: #101114;
+  --mut: #686b73;
+  --line: #e4e5ea;
+  --surf: #f2f3f7;
+  --acc: #c2410c;
+  --accfg: #ffffff;
+  --blue: #2f6bff;
+  --gold: #ff8a1f;
+  --ok: #1a7f46;
+  --segon: #ffffff;
+
+  /* Twilight phases */
+  --p1: #1f2a5c;
+  --p2: #3b4f9c;
+  --p3: #6f86cc;
+  --p4: #e7a6b8;
+  --p5: #ffd45a;
+
+  /* Map */
+  --land: #dfe3ee;
+  --ocean: #f4f6fb;
+  --shade: #101a44;
+
+  --font-ui: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /*
+   * Radii. Containers (cards, grids, panels) use --r-card. Every control (buttons, fields, segments, chips, switches,
+   * bars) is a pill. Media inside a card and small marks (swatches) have their own steps: a nested corner is never
+   * rounder than the container around it, so the curves stay concentric.
+   */
+  --r-card: 1rem;
+  --r-media: 0.5rem;
+  --r-xs: 0.25rem;
+  --r-pill: 999px;
+
+  /* Spacing: one step between blocks (--gap), a smaller one inside them (--gap-s), the card padding, the page margin. */
+  --gap: 0.75rem;
+  --gap-s: 0.5rem;
+  --card-pad: 1rem;
+  --page-pad: 1rem;
+  /* Rows of every list inside a card: same vertical padding, same 1px divider. */
+  --row-pad: 0.625rem;
+  --control-h: 2.75rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --fg: #ffffff;
+    --mut: #9a9ca5;
+    --line: #2a2b30;
+    --surf: #1b1c20;
+    --acc: #f2b544;
+    --accfg: #000000;
+    --blue: #5b8cff;
+    --gold: #ff9f2e;
+    --ok: #32d46b;
+    --segon: #5a5c66;
+
+    --p1: #0e1638;
+    --p2: #25357a;
+    --p3: #4b63b3;
+    --p4: #c9879c;
+    --p5: #ffd45a;
+
+    --land: #34405e;
+    --ocean: #131a2e;
+    --shade: #000000;
+  }
+}

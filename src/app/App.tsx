@@ -1,0 +1,47 @@
+import { lazy, Suspense } from 'preact/compat';
+import { useEffect, useState } from 'preact/hooks';
+
+import Placeholder from '../components/Placeholder';
+import { TabBar } from '../components/TabBar';
+import { useT } from '../i18n';
+import type { TranslationKey } from '../i18n/en';
+import { navigate, parseHash } from './nav';
+import { TodayTab } from './TodayTab';
+
+// Heavy or secondary tabs are split into their own chunks.
+const EclipsesTab = lazy(() => import('./EclipsesTab'));
+const MapTab = lazy(() => import('./MapTab'));
+const SettingsTab = lazy(() => import('./SettingsTab'));
+
+/** Layout shell: navigation and content area (the navigation comes first in the DOM, CSS places it). Screens are selected through the URL hash (`#today/wheel`). */
+export function App() {
+  const t = useT();
+  const [route, setRoute] = useState(() => parseHash(location.hash));
+
+  useEffect(() => {
+    const onHashChange = () => setRoute(parseHash(location.hash));
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  return (
+    <div class="shell">
+      <TabBar active={route.tab} onSelect={(id) => navigate(id)} />
+      <main class="content">
+        <Suspense fallback={<p class="muted">{t('loading')}</p>}>
+          {route.tab === 'today' ? (
+            <TodayTab detail={route.detail} />
+          ) : route.tab === 'eclipses' ? (
+            <EclipsesTab route={route} />
+          ) : route.tab === 'map' ? (
+            <MapTab />
+          ) : route.tab === 'settings' ? (
+            <SettingsTab />
+          ) : (
+            <Placeholder titleKey={`tab.${route.tab}` as TranslationKey} />
+          )}
+        </Suspense>
+      </main>
+    </div>
+  );
+}

@@ -1,0 +1,410 @@
+/* Eclipses tab, detail and dashboard tile. Colours come from the design tokens only. */
+
+/* Type dots: total gold, annular blue, hybrid mid blue, partial muted. */
+.dot-type {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: var(--r-pill);
+}
+
+.dot-total {
+  background: var(--p5);
+}
+
+.dot-annular {
+  background: var(--blue);
+}
+
+.dot-hybrid {
+  background: var(--p3);
+}
+
+.dot-partial {
+  background: var(--mut);
+}
+
+/* Chip beside a text: the text's box lays it out (flex + gap), so it is centred on the line whatever the font size. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  color: var(--mut);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1rem;
+  letter-spacing: 0.02em;
+}
+
+.tag-next,
+.tag-live {
+  background: var(--acc);
+  color: var(--accfg);
+}
+
+.tag-warn {
+  border: 1px dashed var(--mut);
+}
+
+/* Layout: one pane at a time on narrow screens, list and detail side by side on wide ones. */
+/* The list scrolls by itself, so it needs the full height; a detail is a normal page (and keeps the bottom padding). */
+.eclipses:not(.has-detail) {
+  height: 100%;
+}
+
+.eclipse-list {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.eclipses.has-detail .eclipse-list,
+.eclipse-pane-empty {
+  display: none;
+}
+
+.eclipse-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Header, filters and list: one rhythm between the blocks. */
+.eclipse-list > * + * {
+  margin-top: var(--gap);
+}
+
+/* Type and visibility filters: the Settings controls inside a card. */
+.eclipse-filters {
+  padding-block: 0.25rem;
+}
+
+.eclipse-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--r-card);
+  background: var(--surf);
+  overflow: hidden;
+}
+
+/* Off-screen rows are not laid out: 463 rows stay cheap. */
+.eclipse-item {
+  container-type: inline-size;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 4rem;
+  border-top: 1px solid var(--line);
+}
+
+.eclipse-item:first-child {
+  border-top: 0;
+}
+
+.eclipse-row {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-s);
+  width: 100%;
+  min-height: 3.5rem;
+  padding: var(--row-pad) var(--card-pad);
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.eclipse-row[aria-current='page'] {
+  background: color-mix(in srgb, var(--acc) 12%, var(--surf));
+}
+
+.eclipse-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.eclipse-row-date,
+.contact-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.eclipse-row-date {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+/* All rows share the same spelling: it follows the width of the list, not of each row. */
+.date-long,
+.date-medium {
+  display: none;
+}
+
+/* "Wed 24 Nov 2028" below; with the room, "Wed 24 November 2028", then "Wednesday 24 November 2028". */
+@container (min-width: 21.5rem) {
+  .date-short {
+    display: none;
+  }
+
+  .date-medium {
+    display: inline;
+  }
+}
+
+@container (min-width: 26.5rem) {
+  .date-medium {
+    display: none;
+  }
+
+  .date-long {
+    display: inline;
+  }
+}
+
+.eclipse-row-sub {
+  display: block;
+  color: var(--mut);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.eclipse-row-away {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--mut);
+  font-size: 0.8125rem;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.eclipse-row .chevron {
+  flex: none;
+  color: var(--mut);
+}
+
+/* Detail */
+.badge-indicative {
+  margin: 0;
+  padding: var(--row-pad) var(--card-pad);
+  border: 1px dashed var(--mut);
+  border-radius: var(--r-card);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.contacts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.contact {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap);
+  padding: var(--row-pad) 0;
+  border-top: 1px solid var(--line);
+}
+
+.contact:first-child {
+  border-top: 0;
+}
+
+.contact-tag {
+  flex: none;
+  min-width: 2.5rem;
+  padding: 0.125rem 0;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  color: var(--mut);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.contact-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.contact-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.contact-sub {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.75rem;
+}
+
+.contact-sub,
+.contact-rel {
+  color: var(--mut);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.contact-time {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.contact-clock {
+  font-family: var(--font-mono);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.contact-past {
+  opacity: 0.65;
+}
+
+.contact-next .contact-tag {
+  background: var(--acc);
+  color: var(--accfg);
+}
+
+.contact-next .contact-rel {
+  color: var(--acc);
+  font-weight: 600;
+}
+
+.live-button {
+  width: 100%;
+}
+
+.eclipse-progress {
+  border: 1px solid var(--acc);
+}
+
+.progress-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: var(--gap-s) 1rem;
+  margin: var(--gap-s) 0 var(--gap);
+}
+
+.progress-numbers .value {
+  font-size: 1.5rem;
+}
+
+.progress-bar {
+  height: 0.5rem;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.progress-bar span {
+  display: block;
+  height: 100%;
+  background: var(--acc);
+}
+
+/* Dashboard tile */
+/* The ring is drawn by the cell itself, so its bottom corners must follow the rounded grid it ends: a square ring would be cut. */
+.eclipse-card-live {
+  box-shadow: inset 0 0 0 2px var(--acc);
+}
+
+.cells > .eclipse-card-live:last-child {
+  border-radius: 0 0 var(--r-card) var(--r-card);
+}
+
+.eclipse-tile-body {
+  appearance: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.eclipse-tile-text,
+.eclipse-tile-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.eclipse-tile-side {
+  align-items: flex-end;
+  margin-inline-start: auto;
+  text-align: end;
+}
+
+.eclipse-tile-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.eclipse-tile-countdown {
+  font-size: 1.25rem;
+}
+
+.eclipse-tile-empty {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Wide: list and detail side by side, each scrolling by itself. */
+@media (min-width: 64rem) {
+  .content > .eclipses {
+    max-width: 76rem;
+  }
+
+  .eclipses {
+    height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--gap);
+  }
+
+  .eclipses.has-detail .eclipse-list {
+    display: flex;
+  }
+
+  .eclipse-pane {
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .eclipse-pane-empty {
+    display: block;
+    margin-top: 6rem;
+    text-align: center;
+  }
+
+  .eclipse-detail .detail-back {
+    display: none;
+  }
+}
+
+/* The annular–total (hybrid) name needs more than the two lines of the common title. */
+.eclipse-detail .title {
+  display: block;
+}

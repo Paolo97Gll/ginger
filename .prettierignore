@@ -1,0 +1,7 @@
+dist
+node_modules
+package-lock.json
+/data
+public/icon.svg
+/tests/fixtures
+/src/data/eclipses/eclipses.json

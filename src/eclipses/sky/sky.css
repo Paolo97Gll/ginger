@@ -1,0 +1,250 @@
+/* Sky preview: the picture keeps its own sky colours in both themes (it depicts the sky), the rest uses the tokens. */
+.eclipse-sky {
+  container-type: inline-size;
+  --sun: #ffd45a;
+  --moon: #0b1020;
+}
+
+.sky-view {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-media);
+  /* Day sky by default; the classes below follow the Sun's elevation. */
+  --sky-top: #3f7fe0;
+  --sky-bottom: #a9cdf5;
+  --sky-ground: #1b2230;
+}
+
+.sky-view.sky-low {
+  --sky-top: #4a63b8;
+  --sky-bottom: #f1b27e;
+}
+
+.sky-view.sky-twilight {
+  --sky-top: #25357a;
+  --sky-bottom: #c9879c;
+}
+
+.sky-view.sky-night {
+  --sky-top: #070b1d;
+  --sky-bottom: #1f2a5c;
+}
+
+.sky-stop-top {
+  stop-color: var(--sky-top);
+}
+
+.sky-stop-bottom {
+  stop-color: var(--sky-bottom);
+}
+
+.sky-ground {
+  fill: var(--sky-ground);
+  fill-opacity: 0.82;
+}
+
+.sky-horizon {
+  stroke: #ffffff;
+  stroke-opacity: 0.55;
+  stroke-width: 1;
+}
+
+.sky-scale line {
+  stroke: #ffffff;
+  stroke-opacity: 0.25;
+  stroke-dasharray: 2 4;
+}
+
+.sky-scale text,
+.sky-compass,
+.sky-below {
+  fill: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: rgb(0 0 0 / 55%);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+}
+
+.sky-compass,
+.sky-below {
+  text-anchor: middle;
+}
+
+.sky-below {
+  font-size: 11px;
+}
+
+.sky-tick {
+  stroke: #ffffff;
+  stroke-opacity: 0.7;
+}
+
+.sky-path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-opacity: 0.75;
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+}
+
+.sky-sun {
+  fill: var(--sun);
+  stroke: var(--sun);
+  stroke-opacity: 0.35;
+  stroke-width: 5;
+}
+
+.sky-moon {
+  fill: var(--moon);
+}
+
+.sky-disc {
+  display: block;
+  width: 100%;
+  max-width: 17rem;
+  height: auto;
+  margin: 0 auto;
+  border-radius: var(--r-media);
+}
+
+.sky-disc-bg {
+  fill: #080b16;
+}
+
+.sky-sun-filter {
+  fill: url(#sky-sun-gradient);
+}
+
+.sky-sun-centre {
+  stop-color: #ffe08a;
+}
+
+.sky-sun-limb {
+  stop-color: #f0951c;
+}
+
+.sky-moon-filter {
+  fill: #03040a;
+  stroke: #ffffff;
+  stroke-opacity: 0.28;
+  stroke-width: 0.012;
+}
+
+/* The line along which the Moon moves across the Sun (disc units: Sun radius = 1). */
+.sky-motion polyline,
+.sky-motion path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-opacity: 0.7;
+  stroke-width: 0.03;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sky-motion polyline {
+  stroke-dasharray: 0.07 0.07;
+}
+
+/* Already travelled. */
+.sky-motion .sky-motion-past {
+  stroke-opacity: 0.25;
+}
+
+.sky-zenith {
+  fill: #c9ced9;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.sky-controls {
+  display: grid;
+  gap: var(--gap-s);
+  margin-top: var(--gap-s);
+}
+
+.sky-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sky-slider {
+  width: 100%;
+  min-height: var(--control-h);
+  margin: 0;
+  accent-color: var(--acc);
+}
+
+.sky-disc-row {
+  display: grid;
+  gap: var(--gap-s);
+  align-items: center;
+}
+
+.sky-disc-row .setting-hint {
+  margin: 0;
+}
+
+.sky-peak {
+  margin-top: var(--card-pad);
+  padding-top: var(--card-pad);
+  border-top: 1px solid var(--line);
+}
+
+.sky-peak p {
+  margin: 0 0 var(--gap-s);
+  font-size: 0.8125rem;
+}
+
+.sky-peak-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.sky-peak-link[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@container (min-width: 34rem) {
+  .sky-disc-row {
+    grid-template-columns: 14rem minmax(0, 1fr);
+    gap: var(--card-pad);
+  }
+}
+
+.sky-glow-inner {
+  stop-color: #ffd45a;
+  stop-opacity: 0.22;
+}
+
+.sky-glow-outer {
+  stop-color: #ffd45a;
+  stop-opacity: 0;
+}
+
+.sky-time {
+  flex: 0 0 100%;
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.sky-readout-detail {
+  font-weight: 500;
+}
+
+.sky-view {
+  max-width: 40rem;
+  margin-inline: auto;
+}

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#c2410c" />
+  <g id="sun" transform="translate(256 256)">
+    <circle r="82" fill="#ffd45a" />
+    <g stroke="#ffd45a" stroke-width="26" stroke-linecap="round">
+      <path d="M0 -122V-158M0 122V158M-122 0H-158M122 0H158" />
+      <path d="M86 -86L112 -112M-86 -86L-112 -112M86 86L112 112M-86 86L-112 112" />
+    </g>
+  </g>
+</svg>

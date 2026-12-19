@@ -16,7 +16,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "icons": "node scripts/generate-icons.mjs"
+    "icons": "node scripts/generate-icons.mjs",
+    "deploy": "vite build && cf deploy --prebuilt"
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "^5.3.1",
@@ -25,9 +26,11 @@
     "preact": "^11.3.0"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "@preact/preset-vite": "^2.10.6",
+    "cf": "^1.2.0",
     "eslint": "^10.17.0",
     "eslint-plugin-simple-import-sort": "^14.0.0",
     "globals": "^17.15.0",

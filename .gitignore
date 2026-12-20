@@ -4,8 +4,6 @@ data/tiles/*
 *.env
 !*.env.example
 .claude/settings.local.json
-CLAUDE.md
-Features.md
 
 # Logs
 logs

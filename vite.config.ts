@@ -3,7 +3,7 @@ import preact from '@preact/preset-vite';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   // The generated city dataset is a binary asset (also imported as an inline asset by the tests).
   assetsInclude: ['**/*.bin'],
   plugins: [
@@ -34,6 +34,7 @@ export default defineConfig({
         globIgnores: ['tiles/**'],
       },
     }),
-    cloudflare(),
+    // The Cloudflare plugin moves the output to .cloudflare/: only the deploy build uses it, dist/ stays for Docker and preview.
+    ...(mode === 'cloudflare' ? [cloudflare()] : []),
   ],
-});
+}));

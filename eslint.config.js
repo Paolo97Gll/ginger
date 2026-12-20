@@ -4,10 +4,9 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'dev-dist', 'data'] },
+  { ignores: ['dist', 'node_modules', 'dev-dist', 'data', '.cloudflare'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
-  { files: ['scripts/**', '*.config.*'], languageOptions: { globals: globals.node } },
   { files: ['scripts/**', '*.config.*'], languageOptions: { globals: globals.node } },
   {
     plugins: { 'simple-import-sort': simpleImportSort },

@@ -1,7 +1,7 @@
 import { getEclipseRecords } from '../../src/data/eclipses';
 import { EclipseCatalog, eclipseStateAt, localCircumstances, mayBeVisible } from '../../src/eclipse';
 
-/** Micro benchmark, not collected by Vitest. Run with `npx tsx tests/eclipse/bench.ts` where tsx is available. */
+/** Micro benchmark, not collected by Vitest. Run with `pnpm dlx tsx tests/eclipse/bench.ts`. */
 function time(label: string, runs: number, task: (i: number) => void): void {
   task(0);
   const start = performance.now();

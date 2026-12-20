@@ -24,7 +24,7 @@ Offline-first PWA for solar calculations and outdoor photography. All astronomic
 
 ### Prerequisites
 
-- Node.js 26 (see `.nvmrc`) and npm, or Docker with Compose.
+- Node.js 26 (see `.nvmrc`) and pnpm, or Docker with Compose.
 
 ### Configuration
 
@@ -35,8 +35,8 @@ There are no environment variables.
 Development server:
 
 ```sh
-npm ci
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 Docker (the image is always built locally, nothing is pulled from a registry besides the base images):
@@ -49,7 +49,7 @@ The app is then available at <http://127.0.0.1:8080>. The map archive, when pres
 
 ## Details
 
-Other useful commands: `npm run build`, `npm run preview`, `npm test`, `npm run lint`, `npm run typecheck`, `npm run format:check`.
+Other useful commands: `pnpm build`, `pnpm preview`, `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm format:check`.
 
 The layout is responsive: a bottom tab bar on phones, a side rail from 48 rem (tablets) and a sidebar with two-column screens from 64 to 72 rem (desktop). On Today, the arrow keys change the day and T goes back to now.
 

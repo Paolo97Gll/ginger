@@ -6,7 +6,7 @@
  *
  * Download `WMM2025COF.zip` from https://www.ncei.noaa.gov/products/world-magnetic-model/wmm-coefficients into a
  * new empty directory outside the repository, unzip it there and pass the path of `WMM.COF` as the argument (the file
- * is only read as data). Then run `npx prettier --write src/data/wmm/coefficients.ts`.
+ * is only read as data). Then run `pnpm exec prettier --write src/data/wmm/coefficients.ts`.
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';

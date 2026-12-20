@@ -1,7 +1,7 @@
 import { dailyEvents, solarYear, sunPosition } from '../../src/engine';
 
 /**
- * Micro benchmark, not collected by Vitest. Run with `npx tsx tests/engine/bench.ts` where tsx is available.
+ * Micro benchmark, not collected by Vitest. Run with `pnpm dlx tsx tests/engine/bench.ts`.
  */
 function time(label: string, runs: number, task: () => void): void {
   task();

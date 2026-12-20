@@ -8,7 +8,7 @@ arcseconds (1 arcsecond at worst) of JPL DE440 over 1900-2200, which is what the
 Usage, from the repository root (the downloaded file lives in its own directory outside the repository)::
 
     python scripts/fixtures/generate_vsop87_terms.py VSOP87D.ear src/engine/vsop87Earth.ts
-    npx prettier --write src/engine/vsop87Earth.ts
+    pnpm exec prettier --write src/engine/vsop87Earth.ts
 
 The file comes from https://ftp.imcce.fr/pub/ephem/planets/vsop87/VSOP87D.ear
 """

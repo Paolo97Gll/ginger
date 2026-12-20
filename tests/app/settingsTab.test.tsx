@@ -71,3 +71,23 @@ describe('option controls', () => {
     expect(settingsStore.state.hub).toBe('none');
   });
 });
+
+describe('place section', () => {
+  it('only links to the Places tab', async () => {
+    location.hash = '#settings';
+    await act(() =>
+      render(
+        <I18nProvider language="en">
+          <SettingsTab />
+        </I18nProvider>,
+        host,
+      ),
+    );
+    const texts = [...host.querySelectorAll('button')].map((b) => b.textContent);
+    expect(texts).not.toContain('Use my location');
+    expect(host.querySelector('input.search-input')).toBeNull();
+    const change = [...host.querySelectorAll('button')].find((b) => b.textContent === 'Change place') as HTMLElement;
+    await act(() => change.click());
+    expect(location.hash).toBe('#places');
+  });
+});

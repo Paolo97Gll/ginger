@@ -3,7 +3,8 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Location } from '../../src/app/types';
+import { settingsStore } from '../../src/app/settings';
+import { defaultSettings, type Location } from '../../src/app/types';
 import { eclipseId, getCatalog } from '../../src/eclipses/catalog';
 import { EclipseDetail } from '../../src/eclipses/EclipseDetail';
 import { buildRows, EclipseList } from '../../src/eclipses/EclipseList';
@@ -215,6 +216,27 @@ describe('EclipseDetail', () => {
     expect(container.querySelector('.contacts')).toBeNull();
     await show(<EclipseDetail id="2031-01-01" location={milan} />);
     expect(text()).toContain('Eclipse not found');
+  });
+
+  describe('magnetic north', () => {
+    beforeEach(() => settingsStore.update({ north: 'magnetic' }));
+    afterEach(() => settingsStore.update({ ...defaultSettings }));
+    const flush = () => act(() => vi.dynamicImportSettled());
+
+    it('uses the declination of the eclipse day while the model covers it', async () => {
+      await show(<EclipseDetail id="2027-08-02" location={tarifa} />);
+      await flush();
+      expect(text()).toContain('from magnetic north');
+      expect(container.querySelector('.notice')).toBeNull();
+    });
+
+    it('falls back to true north with a notice for an eclipse after the model validity', async () => {
+      const later = buildRows('all', true, tarifa, NOW).find((row) => row.entry.record.year >= 2031);
+      await show(<EclipseDetail id={eclipseId(later.entry.record)} location={tarifa} />);
+      await flush();
+      expect(text()).toContain('from true north');
+      expect(container.querySelector('.notice')?.textContent).toContain('true north instead of magnetic north');
+    });
   });
 
   it('flags far eclipses as indicative', async () => {

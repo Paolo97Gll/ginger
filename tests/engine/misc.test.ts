@@ -233,6 +233,21 @@ describe('solar year', () => {
       expect(Math.abs(year.sunset[index] - (daily.events.sunset as { time: number }).time)).toBeLessThan(100);
       expect(Math.abs(year.noon[index] - daily.solarNoon)).toBeLessThan(10);
       expect(Math.abs(year.dayLength[index] - daily.dayLengthSeconds)).toBeLessThan(1);
+      expect(Math.abs(year.solarDay[index] - (daily.solarMidnight - daily.previousSolarMidnight) / 1000)).toBeLessThan(
+        1,
+      );
+    }
+  });
+
+  it('has the length of the solar day of every day, about 86400 s, as the night is derived from it', () => {
+    for (const [zone, days] of [
+      ['Europe/London', 365],
+      ['Europe/London', 366],
+    ] as const) {
+      const year = solarYear(place, days === 365 ? 2026 : 2024, zone);
+      expect(year.solarDay).toHaveLength(days);
+      expect(year.solarDay).toBeInstanceOf(Float32Array);
+      for (const seconds of year.solarDay) expect(Math.abs(seconds - 86400)).toBeLessThan(31);
     }
   });
 

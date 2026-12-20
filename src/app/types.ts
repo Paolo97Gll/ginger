@@ -12,8 +12,11 @@ export interface Location extends Place {
   nameIt?: string;
   /** IANA time zone id. */
   timezone: string;
-  /** `gps` follows the device, `city` comes from the cities dataset. */
-  source: 'gps' | 'city';
+  /**
+   * `gps` follows the device, `city` is a named place (the cities dataset, an online search result, a named point),
+   * `custom` is a bare point typed as coordinates: `name` then holds the nearest city ("" when none), like `gps`.
+   */
+  source: 'gps' | 'city' | 'custom';
 }
 
 /** What the centre of the Solar Wheel shows. */
@@ -76,5 +79,7 @@ export interface WheelDetailProps {
   options: WheelOptions;
   /** Magnetic declination in degrees (east positive); only needed when `options.north` is `magnetic`. */
   magneticDeclination?: number;
+  /** The north is magnetic but the model can't be trusted here: true north is used and a notice says so. */
+  magneticFallback?: boolean;
   onBack: () => void;
 }

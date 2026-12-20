@@ -54,6 +54,11 @@ export const icons: Record<string, JSX.Element> = {
       <path d="M12 7v5l3 2" />
     </svg>
   ),
+  close: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  ),
   reset: (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M4 12a8 8 0 1 0 2.6-5.9" />

@@ -98,15 +98,15 @@ const dateFormatters = new Map<string, Intl.DateTimeFormat>();
 
 /**
  * "Fri 18 Dec" / "ven 18 dic" for a calendar date (the weekday does not depend on any time zone), with the year
- * ("Sat 18 Dec 2027") when asked.
+ * ("Sat 18 Dec 2027") when asked. Without the weekday it is "18 Dec 2027".
  */
-export function formatDateLabel(date: LocalDate, language: Language, withYear = false): string {
-  const key = withYear ? `${language}-year` : language;
+export function formatDateLabel(date: LocalDate, language: Language, withYear = false, withWeekday = true): string {
+  const key = `${language}-${withYear}-${withWeekday}`;
   let formatter = dateFormatters.get(key);
   if (!formatter) {
     formatter = new Intl.DateTimeFormat(language === 'it' ? 'it-IT' : 'en-GB', {
       timeZone: 'UTC',
-      weekday: 'short',
+      weekday: withWeekday ? 'short' : undefined,
       day: 'numeric',
       month: 'short',
       year: withYear ? 'numeric' : undefined,
@@ -125,12 +125,16 @@ export interface NamedPlace {
   nameIt?: string;
   latitude?: number;
   longitude?: number;
-  source: 'gps' | 'city';
+  source: 'gps' | 'city' | 'custom';
 }
 
-/** Main label of a place: a city name as is, "Current location" for a GPS place (its estimate is a detail). */
+/**
+ * Main label of a place: a city name as is, "Current location" for a GPS place (its estimate is a detail), "Near
+ * <city>" or the coordinates for an unnamed point.
+ */
 export function formatPlaceTitle(place: NamedPlace, language: Language, t: Translate): string {
   if (place.source === 'gps') return t('location.current');
+  if (place.source === 'custom') return formatNear(place, language, t);
   return language === 'it' && place.nameIt ? place.nameIt : place.name;
 }
 
@@ -139,14 +143,27 @@ export function formatPlaceTitle(place: NamedPlace, language: Language, t: Trans
  * place, which needs none.
  */
 export function formatPlaceDetail(place: NamedPlace, language: Language, t: Translate): string | null {
-  if (place.source !== 'gps') return null;
+  return place.source === 'gps' ? formatNear(place, language, t) : null;
+}
+
+/** "Near <city>", or the rounded coordinates when the place has no city name. */
+function formatNear(place: NamedPlace, language: Language, t: Translate): string {
   const name = language === 'it' && place.nameIt ? place.nameIt : place.name;
   if (name) return t('location.near').replace('{city}', name);
   return formatCoordinates(place, language);
 }
 
+/** GPS accuracy label such as "Accuracy ±15 m" (whole metres, kilometres with one decimal from 1000 m). */
+export function formatAccuracy(metres: number, language: Language, t: Translate): string {
+  const value =
+    metres >= 1000
+      ? `${new Intl.NumberFormat(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(metres / 1000)} km`
+      : `${Math.round(metres)} m`;
+  return t('location.accuracy').replace('{value}', value);
+}
+
 /** Rounded coordinates such as "45.70° N, 8.89° W". */
-function formatCoordinates(place: NamedPlace, language: Language): string {
+export function formatCoordinates(place: NamedPlace, language: Language): string {
   const number = new Intl.NumberFormat(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const west = language === 'it' ? 'O' : 'W';
   const lat = place.latitude ?? 0;

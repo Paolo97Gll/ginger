@@ -1,11 +1,9 @@
-import { useState } from 'preact/hooks';
-
 import { Section, Segmented } from '../components/Controls';
-import { formatPlaceDetail, formatPlaceTitle } from '../format';
+import { formatAccuracy, formatPlaceDetail, formatPlaceTitle } from '../format';
 import { type Language, useLanguage, useT } from '../i18n';
 import { WheelOptions } from '../wheel/WheelOptions';
-import { CitySearch } from './CitySearch';
-import { locationStore, useLocationState } from './location';
+import { useLocationState } from './location';
+import { navigate } from './nav';
 import { settingsStore, useSettings } from './settings';
 
 type LanguageChoice = 'auto' | Language;
@@ -18,8 +16,7 @@ export default function SettingsTab() {
   const t = useT();
   const language = useLanguage();
   const settings = useSettings();
-  const { location, gps } = useLocationState();
-  const [searching, setSearching] = useState(false);
+  const { location, gps, accuracy } = useLocationState();
 
   return (
     <div class="settings">
@@ -30,26 +27,14 @@ export default function SettingsTab() {
         {location && formatPlaceDetail(location, language, t) && (
           <p class="setting-hint setting-place-detail">{formatPlaceDetail(location, language, t)}</p>
         )}
-        <div class="welcome-actions">
-          <button class="btn btn-primary" disabled={gps === 'locating'} onClick={() => locationStore.startGps()}>
-            {gps === 'locating' ? t('welcome.locating') : t('welcome.useLocation')}
-          </button>
-          {!searching && (
-            <button class="btn btn-secondary" onClick={() => setSearching(true)}>
-              {t('settings.changePlace')}
-            </button>
-          )}
-        </div>
-        {gps === 'denied' && <p class="muted">{t('denied.body')}</p>}
-        {(gps === 'unavailable' || gps === 'error') && <p class="muted">{t('unavailable.body')}</p>}
-        {searching && (
-          <CitySearch
-            onPick={(city) => {
-              locationStore.selectCity(city);
-              setSearching(false);
-            }}
-          />
+        {location?.source === 'gps' && gps === 'active' && accuracy !== undefined && (
+          <p class="setting-hint setting-place-detail">{formatAccuracy(accuracy, language, t)}</p>
         )}
+        <div class="welcome-actions">
+          <button class="btn btn-secondary" onClick={() => navigate('places')}>
+            {t('settings.changePlace')}
+          </button>
+        </div>
       </Section>
 
       <Section title={t('settings.language')}>
@@ -67,6 +52,12 @@ export default function SettingsTab() {
       </Section>
 
       <WheelOptions options={settings} onChange={(change) => settingsStore.update(change)} />
+
+      <div class="welcome-actions">
+        <button class="btn btn-secondary" onClick={() => navigate('#settings/credits')}>
+          {t('settings.credits')}
+        </button>
+      </div>
     </div>
   );
 }

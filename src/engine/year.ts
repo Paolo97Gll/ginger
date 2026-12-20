@@ -20,6 +20,8 @@ export interface SolarYear {
   noon: Float64Array;
   /** Seconds of daylight within the solar day. */
   dayLength: Float32Array;
+  /** Seconds of the solar day (from the previous solar midnight to the next one): the night is this minus `dayLength`. */
+  solarDay: Float32Array;
   sunriseState: Uint8Array;
   sunsetState: Uint8Array;
 }
@@ -62,6 +64,7 @@ export function solarYear(place: Place, year: number, timeZone: string, options:
     sunset: new Float64Array(days),
     noon: new Float64Array(days),
     dayLength: new Float32Array(days),
+    solarDay: new Float32Array(days),
     sunriseState: new Uint8Array(days),
     sunsetState: new Uint8Array(days),
   };
@@ -73,6 +76,7 @@ export function solarYear(place: Place, year: number, timeZone: string, options:
     store(sunrise, out.sunrise, out.sunriseState, i);
     store(sunset, out.sunset, out.sunsetState, i);
     out.noon[i] = solution.noon;
+    out.solarDay[i] = (solution.nextMidnight - solution.previousMidnight) / 1000;
     out.dayLength[i] = dayLength(sunrise, sunset, solution.previousMidnight, solution.nextMidnight);
     start = nextStart;
   }

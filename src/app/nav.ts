@@ -1,7 +1,7 @@
 import { type TabId, tabs } from '../components/TabBar';
 
 /** Detail screens reachable from a tab, as in `#today/wheel`. */
-export type DetailId = 'wheel';
+export type DetailId = 'wheel' | 'year' | 'credits';
 
 /** Current screen parsed from the URL hash. */
 export interface Route {
@@ -17,14 +17,15 @@ const ECLIPSE_ID = /^\d{4}-\d{2}-\d{2}$/;
 
 let navigated = false;
 
-/** Parses `#<tab>`, `#today/<detail>` or `#eclipses/<date>[/live]`; unknown hashes go to Today. */
+/** Parses `#<tab>`, `#today/wheel`, `#today/year`, `#settings/credits` or `#eclipses/<date>[/live]`; unknown hashes go to Today. */
 export function parseHash(hash: string): Route {
   const [tab, detail, extra] = hash.replace(/^#/, '').split('/');
   if (!tabs.includes(tab as TabId)) return { tab: 'today' };
   if (tab === 'eclipses' && ECLIPSE_ID.test(detail ?? '')) {
     return extra === 'live' ? { tab, eclipse: detail, live: true } : { tab, eclipse: detail };
   }
-  if (tab === 'today' && detail === 'wheel') return { tab: 'today', detail };
+  if (tab === 'today' && (detail === 'wheel' || detail === 'year')) return { tab: 'today', detail };
+  if (tab === 'settings' && detail === 'credits') return { tab: 'settings', detail };
   return { tab: tab as TabId };
 }
 

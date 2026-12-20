@@ -37,8 +37,8 @@ function fakeGeolocation() {
     }),
     clearWatch: vi.fn(),
   };
-  const fix = (latitude: number, longitude: number, altitude: number | null = null) =>
-    handlers.ok({ coords: { latitude, longitude, altitude } } as GeolocationPosition);
+  const fix = (latitude: number, longitude: number, altitude: number | null = null, accuracy = 15) =>
+    handlers.ok({ coords: { latitude, longitude, altitude, accuracy } } as GeolocationPosition);
   return { geolocation: geolocation as unknown as Geolocation, spy: geolocation, handlers, fix };
 }
 
@@ -57,6 +57,17 @@ function makeStore(storage = memoryStorage()) {
 
 describe('LocationStore', () => {
   afterEach(() => vi.unstubAllGlobals());
+
+  it('selects any place and stops following the GPS', () => {
+    const { store, spy, storage } = makeStore();
+    store.startGps();
+    store.selectPlace({ name: '', latitude: 10, longitude: 20, timezone: 'Africa/Cairo', source: 'custom' });
+    expect(spy.clearWatch).toHaveBeenCalled();
+    expect(store.state).toMatchObject({ gps: 'off', location: { source: 'custom', timezone: 'Africa/Cairo' } });
+    expect(JSON.parse(storage.getItem('ginger.location')).source).toBe('custom');
+    store.selectPlace({ name: 'Bad', latitude: 1, longitude: 2, timezone: 'Nowhere/Land', source: 'city' });
+    expect(store.state.location.source).toBe('custom');
+  });
 
   it('does not touch the geolocation until started by a gesture', () => {
     const { spy } = makeStore();
@@ -79,6 +90,39 @@ describe('LocationStore', () => {
     });
     expect(storage.getItem('ginger.gpsGranted')).toBe('1');
     expect(JSON.parse(storage.getItem('ginger.location'))).toMatchObject({ latitude: 45.47 });
+  });
+
+  it('keeps the accuracy of the latest fix without republishing a place that did not move', async () => {
+    const { store, fix } = makeStore();
+    store.startGps();
+    fix(45.47, 9.2, null, 15);
+    await flush();
+    expect(store.state.accuracy).toBe(15);
+    const place = store.state.location;
+    fix(45.4701, 9.2, null, 40);
+    await flush();
+    expect(store.state.accuracy).toBe(40);
+    expect(store.state.location).toBe(place);
+    fix(45.4701, 9.2, null, Number.NaN);
+    await flush();
+    expect(store.state.accuracy).toBeUndefined();
+  });
+
+  it('shows no accuracy for a city place, when stopped, or from a previous session', async () => {
+    const { store, fix } = makeStore();
+    store.startGps();
+    fix(45.47, 9.2);
+    await flush();
+    store.stopGps();
+    expect(store.state.accuracy).toBeUndefined();
+    store.startGps();
+    fix(45.47, 9.2);
+    await flush();
+    store.selectCity(milan);
+    expect(store.state.accuracy).toBeUndefined();
+    expect(JSON.stringify(store.state.location)).not.toContain('accuracy');
+    const fresh = makeStore(makeStore().storage).store;
+    expect(fresh.state.accuracy).toBeUndefined();
   });
 
   it('prefers the GPS altitude over the nearest city elevation', async () => {
@@ -164,6 +208,37 @@ describe('LocationStore', () => {
     expect(store.state).toMatchObject({ gps: 'off', location: { name: 'Milan', source: 'city', elevation: 122 } });
     const reloaded = new LocationStore({ storage });
     expect(reloaded.state.location).toMatchObject({ name: 'Milan', timezone: 'Europe/Rome' });
+  });
+
+  describe('time zones unknown to the browser', () => {
+    const bad = 'Mars/Olympus_Mons';
+
+    it('ignores a city with such a zone', () => {
+      const { store } = makeStore();
+      store.selectCity(milan);
+      store.selectCity({ ...milan, name: 'Nowhere', timezone: bad });
+      expect(store.state.location).toMatchObject({ name: 'Milan', timezone: 'Europe/Rome' });
+    });
+
+    it('reports a GPS error instead of publishing the place', async () => {
+      const geo = fakeGeolocation();
+      const store = new LocationStore({
+        storage: memoryStorage(),
+        geolocation: () => geo.geolocation,
+        timezoneAt: async () => bad,
+        nearestCity: async () => ({ city: milan }),
+      });
+      store.startGps();
+      geo.fix(45.47, 9.2);
+      await flush();
+      expect(store.state).toMatchObject({ gps: 'error', location: null });
+    });
+
+    it('drops a stored place with such a zone at launch', () => {
+      const stored = { name: 'Nowhere', latitude: 1, longitude: 2, timezone: bad, source: 'city' };
+      const store = new LocationStore({ storage: memoryStorage({ 'ginger.location': JSON.stringify(stored) }) });
+      expect(store.state.location).toBeNull();
+    });
   });
 
   describe('resume at launch', () => {

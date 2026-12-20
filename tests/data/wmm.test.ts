@@ -88,6 +88,12 @@ describe('dates', () => {
     expect(fromEpoch.totalIntensity).toBeCloseTo(fromYear.totalIntensity, 6);
   });
 
+  it('reads the epoch 0 (1 Jan 1970) as a date, not as the year 0', () => {
+    const atEpoch = magneticDeclination(45, 9, 0);
+    expect(atEpoch.degrees).toBeCloseTo(magneticField(45, 9, 0, 1970).declination, 8);
+    expect(atEpoch.outOfRange).toBe(true);
+  });
+
   it('follows the secular variation (Milan drifts east)', () => {
     const d2025 = magneticDeclination(45.4642, 9.19, UTC(2025, 1, 1)).degrees;
     const d2030 = magneticDeclination(45.4642, 9.19, UTC(2029, 12, 31)).degrees;

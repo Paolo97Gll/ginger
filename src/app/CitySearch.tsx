@@ -1,11 +1,19 @@
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 
 import type { City } from '../data/cities/cities';
 import { useLanguage, useT } from '../i18n';
 import { cityName, searchCities } from './cities';
 
-/** Minimal offline city search: input and result list; tapping a result calls `onPick`. */
-export function CitySearch(props: { onPick: (city: City) => void }) {
+/**
+ * Minimal offline city search: input and result list; tapping a result calls `onPick`. `whenEmpty`, if given, renders
+ * extra content (for the typed text) under the "no city found" message; `autoFocus` defaults to true.
+ */
+export function CitySearch(props: {
+  onPick: (city: City) => void;
+  whenEmpty?: (query: string) => ComponentChildren;
+  autoFocus?: boolean;
+}) {
   const t = useT();
   const language = useLanguage();
   const [query, setQuery] = useState('');
@@ -29,7 +37,7 @@ export function CitySearch(props: { onPick: (city: City) => void }) {
       <input
         class="search-input"
         type="search"
-        autoFocus
+        autoFocus={props.autoFocus ?? true}
         autoComplete="off"
         autoCapitalize="words"
         spellcheck={false}
@@ -39,6 +47,7 @@ export function CitySearch(props: { onPick: (city: City) => void }) {
         onInput={(event) => setQuery(event.currentTarget.value)}
       />
       {results && results.length === 0 && <p class="muted search-empty">{t('search.none')}</p>}
+      {results && results.length === 0 && props.whenEmpty?.(query.trim())}
       {results && results.length > 0 && (
         <ul class="search-results">
           {results.map((city) => (

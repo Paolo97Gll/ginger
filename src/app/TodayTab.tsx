@@ -1,7 +1,9 @@
 import { lazy, Suspense } from 'preact/compat';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 
+import { Segmented } from '../components/Controls';
 import { icons } from '../components/Icons';
+import { MagneticNotice } from '../components/MagneticNotice';
 import { addDays, type LocalDate, localDateOf } from '../engine';
 import { formatDateLabel, formatPlaceLine } from '../format';
 import { useLanguage, useT } from '../i18n';
@@ -18,11 +20,12 @@ import type { Location, WheelOptions } from './types';
 import { Welcome } from './Welcome';
 
 const WheelDetail = lazy(() => import('../wheel/WheelDetail').then((module) => ({ default: module.WheelDetail })));
+const YearView = lazy(() => import('./YearView'));
 const EclipseTile = lazy(() => import('../eclipses/EclipseTile'));
 
 /** Dates the engine supports. */
-const MIN_YEAR = 1900;
-const MAX_YEAR = 2200;
+export const MIN_YEAR = 1900;
+export const MAX_YEAR = 2200;
 
 const pad = (value: number, width: number) => String(value).padStart(width, '0');
 
@@ -93,7 +96,8 @@ function TodayContent(props: { location: Location; detail?: DetailId }) {
   const today = localDateOf(Date.now(), zone);
   const shown = exploration?.date ?? today;
   const date = useMemo(() => shown, [shown.year, shown.month, shown.day]);
-  const declination = useMagneticDeclination(location, settings.north, vnow);
+  const magnetic = useMagneticDeclination(location, settings.north, vnow);
+  const declination = magnetic.degrees;
   const view: View = useMemo(
     () => ({ location, date, settings, declination, frozen }),
     [location, date, settings, declination, frozen],
@@ -157,6 +161,7 @@ function TodayContent(props: { location: Location; detail?: DetailId }) {
           date={date}
           options={options}
           magneticDeclination={declination}
+          magneticFallback={magnetic.fallback}
           onBack={goBack}
         />
       </Suspense>
@@ -180,72 +185,102 @@ function TodayContent(props: { location: Location; detail?: DetailId }) {
             {offlineReady ? t('today.offlineReady') : t('today.offlinePreparing')}
           </p>
         </div>
+        <div class="view-pick">
+          <Segmented<'day' | 'year'>
+            label={t('year.view')}
+            hideLabel
+            value={props.detail === 'year' ? 'year' : 'day'}
+            options={[
+              { value: 'day', label: t('year.day') },
+              { value: 'year', label: t('year.year') },
+            ]}
+            onChange={(view) => navigate(view === 'year' ? 'today/year' : 'today')}
+          />
+        </div>
         {/* Day and time in one place, always there: neutral while following the clock, tinted while exploring. */}
-        <div class={exploration ? 'when when-exploring' : 'when'} role="group" aria-label={t('today.when')}>
-          <span class="when-state" role="status">
-            {t('explore.title')}
-          </span>
-          <div class="when-day">
-            <button class="icon-btn" aria-label={t('today.prevDay')} onClick={() => move(-1)}>
-              {icons.prev}
-            </button>
-            <span class="date-pick">
-              {icons.calendar}
-              <span class="date-label">{formatDateLabel(date, language, date.year !== today.year)}</span>
-              <input
-                type="date"
-                aria-label={t('today.pickDate')}
-                min={`${MIN_YEAR}-01-01`}
-                max={`${MAX_YEAR}-12-31`}
-                value={toIso(date)}
-                onClick={(event) => openPicker(event.currentTarget)}
-                onInput={pick}
-              />
+        {props.detail !== 'year' && (
+          <div class={exploration ? 'when when-exploring' : 'when'} role="group" aria-label={t('today.when')}>
+            <span class="when-state" role="status">
+              {t('explore.title')}
             </span>
-            <button class="icon-btn" aria-label={t('today.nextDay')} onClick={() => move(1)}>
-              {icons.next}
+            <div class="when-day">
+              <button class="icon-btn" aria-label={t('today.prevDay')} onClick={() => move(-1)}>
+                {icons.prev}
+              </button>
+              <span class="date-pick">
+                {icons.calendar}
+                <span class="date-label">{formatDateLabel(date, language, date.year !== today.year)}</span>
+                <input
+                  type="date"
+                  aria-label={t('today.pickDate')}
+                  min={`${MIN_YEAR}-01-01`}
+                  max={`${MAX_YEAR}-12-31`}
+                  value={toIso(date)}
+                  onClick={(event) => openPicker(event.currentTarget)}
+                  onInput={pick}
+                />
+              </span>
+              <button class="icon-btn" aria-label={t('today.nextDay')} onClick={() => move(1)}>
+                {icons.next}
+              </button>
+            </div>
+            <label class="time-pick">
+              {icons.clock}
+              <TimeInput value={timeValue} label={t('explore.time')} onInput={typeTime} />
+            </label>
+            <button
+              class={`btn when-reset ${exploration ? 'btn-primary' : 'btn-secondary'}`}
+              disabled={!exploration}
+              onClick={leave}
+            >
+              {icons.reset}
+              {t('today.reset')}
             </button>
           </div>
-          <label class="time-pick">
-            {icons.clock}
-            <TimeInput value={timeValue} label={t('explore.time')} onInput={typeTime} />
-          </label>
-          <button
-            class={`btn when-reset ${exploration ? 'btn-primary' : 'btn-secondary'}`}
-            disabled={!exploration}
-            onClick={leave}
-          >
-            {icons.reset}
-            {t('today.reset')}
-          </button>
-        </div>
+        )}
       </header>
 
-      <CurrentCells view={view} now={vnow} />
+      <MagneticNotice show={magnetic.fallback} />
 
-      <div class="card wheel-card" onClick={() => navigate('today/wheel')}>
-        <button class="card-head" aria-label={t('wheel.open')}>
-          <span class="cell-label">{t('wheel.card')}</span>
-          <span class="chevron">{icons.next}</span>
-        </button>
-        <p class="muted wheel-hint">{t('wheel.dragHint')}</p>
-        <SolarWheel
-          location={location}
-          date={date}
-          now={vnow}
-          options={options}
-          magneticDeclination={declination}
-          onTimeChange={setTime}
-        />
-      </div>
+      {props.detail === 'year' ? (
+        <Suspense fallback={<p class="muted">{t('loading')}</p>}>
+          <YearView
+            location={location}
+            initialYear={date.year}
+            instant={frozen}
+            north={settings.north}
+            declination={declination}
+          />
+        </Suspense>
+      ) : (
+        <>
+          <CurrentCells view={view} now={vnow} />
 
-      <div class="cells">
-        <SunCells view={view} />
-        <SolarTimeCell view={view} />
-        <LightLeftCell view={view} />
-        <MagicCard view={view} />
-        <EclipseTileSlot location={location} instant={frozen} />
-      </div>
+          <div class="card wheel-card" onClick={() => navigate('today/wheel')}>
+            <button class="card-head" aria-label={t('wheel.open')}>
+              <span class="cell-label">{t('wheel.card')}</span>
+              <span class="chevron">{icons.next}</span>
+            </button>
+            <p class="muted wheel-hint">{t('wheel.dragHint')}</p>
+            <SolarWheel
+              location={location}
+              date={date}
+              now={vnow}
+              options={options}
+              magneticDeclination={declination}
+              onTimeChange={setTime}
+            />
+          </div>
+
+          <div class="cells">
+            <SunCells view={view} />
+            <SolarTimeCell view={view} />
+            <LightLeftCell view={view} />
+            <MagicCard view={view} />
+            <EclipseTileSlot location={location} instant={frozen} />
+          </div>
+        </>
+      )}
     </div>
   );
 }

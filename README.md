@@ -10,7 +10,9 @@ Offline-first PWA for solar calculations and outdoor photography. All astronomic
     - [Start](#start)
   - [Details](#details)
     - [Today](#today)
-  - [Eclipses](#eclipses)
+    - [Year](#year)
+    - [Places](#places)
+    - [Eclipses](#eclipses)
     - [Offline data](#offline-data)
     - [Credits](#credits)
 
@@ -57,11 +59,29 @@ The extraction of the PMTiles map archive will be documented in a later step.
 
 ### Today
 
-- **Place**: on first launch the app asks for a place. "Use my location" starts the GPS only from the button (a browser requirement); the position stays on the device, the screen is titled "Current location" with the nearest city of the offline dataset (or the coordinates) below, and the place updates only when you move more than about 1 km. "Search a city" uses the offline dataset instead. If the permission is denied, or no position can be obtained, the same screen explains what to do and keeps the city search available. Later launches resume the GPS by themselves when it was granted before. The place is shared by every tab and can be changed from Settings.
+- **Place**: on first launch the app asks for a place. "Use my location" starts the GPS only from the button (a browser requirement); the position stays on the device, the screen is titled "Current location" with the nearest city of the offline dataset (or the coordinates) below, and the place updates only when you move more than about 1 km. "Search a city" uses the offline dataset instead. If the permission is denied, or no position can be obtained, the same screen explains what to do and keeps the city search available. Later launches, and every return to the app from the background, resume the GPS by themselves when it was granted before, so the place follows you on a trip. Choosing a city, a favorite or typed coordinates keeps that fixed place and stops following the GPS until you tap "Use my location" again. The place is shared by every tab and is changed from the [Places](#places) tab.
 - **Dashboard**: the Sun's elevation (apparent, with refraction), azimuth and light phase with the time it ends; the Solar Wheel; sunrise and sunset with the azimuth at that moment; apparent solar time; the live countdown of the light left until civil dusk (or until civil dawn at night); the Magic hours card with all the golden and blue hour windows of the day in chronological order, each marked as upcoming, in progress ("Now") or ended; the Solar Eclipses tile (see [Eclipses](#eclipses)). The Solar Wheel opens full size on tap, with the summary of the day (sunrise, sunset, solar noon and midnight, day and night length, change from the previous day), the twilights and the light through the day. The wheel marks midnight with a wide gap in the ring: the dial shows one date, so the two sides of the gap are not contiguous in time. Times are 24 h in the time zone of the place, with "+1 d" / "−1 d" when they fall on another day. Where an event does not exist (polar night, midnight sun, white nights) one cell explains it instead of showing empty values, with the date when the Sun returns to normal.
 - **Other days and times**: the header always shows the day and time. The arrows, the date picker (1900 to 2200), the time field or dragging the Sun on the wheel move to another moment; the banner turns to "Exploring" and nothing ticks any more. "Back to now" (or the T key) returns to the live clock. Day arrows keep the time of day. The arrow keys change the day.
 - **Header**: the dot says whether the app is cached for offline use.
-- **Settings** (provisional, the design is not final): place, language (automatic, English, Italiano), elevation correction of the horizon, true or magnetic north, golden/blue arcs on the wheel, what the wheel centre shows (Sun position, shadow length, time to the next light change, or nothing). Everything is stored on the device only.
+- **Settings** (provisional, the design is not final): place (with a "Change place" button that opens the Places tab), language (automatic, English, Italiano), elevation correction of the horizon, true or magnetic north, golden/blue arcs on the wheel, what the wheel centre shows (Sun position, shadow length, time to the next light change, or nothing). Everything is stored on the device only.
+
+### Year
+
+A Day | Year switch on Today opens the year view (`#today/year`) with statistics for the whole year at the current place. The header lets you move to another year (1900 to 2200) and go back to the current one. Everything is computed once per year on the device (about 20 ms), so it works offline, and it also works at the poles and in the southern hemisphere.
+
+- **Seasons**: equinoxes and solstices with date and time, the length of each season, and "Past" or the time left. Accurate for 1900 to 2100; later events are marked as approximate.
+- **Earth's orbit**: perihelion and aphelion with the Earth–Sun distance, date and a ±2 h time range (the distance barely changes near the apsides, so the time is uncertain; the date is reliable).
+- **Year extremes**: longest and shortest day and night, earliest and latest sunrise and sunset, highest and lowest Sun at noon, with the dates (or the periods, when several days tie, as in the polar plateaus).
+- **Yearly trend**: charts of sunrise and sunset in local time (with the daylight saving steps), day and night length, solar noon, and sunrise and sunset azimuth (true or magnetic north, as set). A cursor you drag shares the day across the charts and shows its values below.
+- **Bright nights and dark days**: the days when the Sun at solar midnight stays above −6°, −12° or −18° (civil, nautical, astronomical twilight) and when at solar noon it stays below them, as periods that may span the new year.
+
+### Places
+
+- **Current position**: "Use my location" starts the GPS; with a denied permission the tab explains what to do.
+- **Search**: the offline dataset first. When it has no match, an "Search online" button searches [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api) (CC BY 4.0, no key). It runs only on that tap, never while typing, and the app says first that the typed text is sent to Open-Meteo; results without a valid time zone are discarded.
+- **Coordinates**: one field for latitude and longitude (decimal numbers separated by a comma, a semicolon or a space) and an optional name; the time zone comes from the offline lookup and the elevation from the nearest city within 50 km.
+- **Preview and favorites**: a picked place shows a highlighted card (name, coordinates, elevation, time zone) with "Confirm" and "Add to favorites" (a notice appears if a favorite already exists within about 1 km). Favorites are stored on the device only; tapping one opens its dashboard.
+- The Credits screen (Settings) lists the data sources and licences and works offline.
 
 ### Eclipses
 
@@ -85,12 +105,13 @@ All data is bundled in the app and precached by the service worker, so city sear
 ### Credits
 
 - [GeoNames](https://www.geonames.org/) city data (CC BY 4.0)
+- [Open-Meteo](https://open-meteo.com/) geocoding (CC BY 4.0, data based on GeoNames), used only for the online place search on tap
 - [timezone-boundary-builder](https://github.com/evansiroky/timezone-boundary-builder) by Evan Siroky (ODbL), through [@photostructure/tz-lookup](https://github.com/photostructure/tz-lookup) (CC0)
-- [World Magnetic Model WMM2025](https://www.ncei.noaa.gov/products/world-magnetic-model) by NOAA/NCEI and the British Geological Survey (public domain)
-- Solar position from the truncated VSOP87D series (P. Bretagnon and G. Francou, IMCCE / Paris Observatory)
+- [World Magnetic Model WMM2025](https://www.ncei.noaa.gov/products/world-magnetic-model) by NOAA/NCEI and the British Geological Survey (free use, NOAA/NCEI). Citation: NOAA NCEI Geomagnetic Modeling Team; British Geological Survey. 2024: World Magnetic Model 2025. <https://doi.org/10.25921/aqfd-sd83>
+- Solar position from the truncated [VSOP87D](https://ftp.imcce.fr/pub/ephem/planets/vsop87/) series (P. Bretagnon and G. Francou, IMCCE / Paris Observatory; no licence stated, published freely by IMCCE)
 - Regression fixtures generated with [Skyfield](https://rhodesmill.org/skyfield/) (JPL DE440 ephemeris) and [Astral](https://github.com/sffjunkie/astral)
-- Eclipse Predictions by Fred Espenak (NASA's GSFC): Besselian elements provided by Jean Meeus, from the NASA/TP-2006-214141 catalog (<https://eclipse.gsfc.nasa.gov/SEcat5/beselm.html>). This data is not covered by the MIT license, see `src/data/eclipses/NOTICE.md`
+- Eclipse Predictions by Fred Espenak (NASA's GSFC): Besselian elements provided by Jean Meeus, from the NASA/TP-2006-214141 catalog (<https://eclipse.gsfc.nasa.gov/SEcat5/beselm.html>), free use with acknowledgment. This data is not covered by the MIT license, see `src/data/eclipses/NOTICE.md`
 - [Protomaps](https://protomaps.com/) and [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL)
 - [Natural Earth](https://www.naturalearthdata.com/) (public domain)
-- Fonts: [Manrope](https://fonts.google.com/specimen/Manrope) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (SIL OFL)
+- Fonts: [Manrope](https://fonts.google.com/specimen/Manrope) (Copyright The Manrope Project Authors) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (Copyright The JetBrains Mono Project Authors), SIL OFL 1.1; copyright notices and licence text in `public/THIRD-PARTY-LICENSES.txt`, shipped with the app
 - Ginger itself is released under the MIT license (see `LICENSE`).

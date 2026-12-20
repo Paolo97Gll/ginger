@@ -27,10 +27,10 @@ export default defineConfig(({ mode }) => ({
       },
       workbox: {
         // woff2 only: every browser with service workers supports it, the .woff fallbacks would only add ~175 kB.
-        globPatterns: ['**/*.{js,css,html,woff2,svg,png,json,webmanifest,bin}'],
+        globPatterns: ['**/*.{js,css,html,woff2,svg,png,json,webmanifest,bin,txt}'],
         navigateFallback: 'index.html',
         // The PMTiles file is huge and read through Range requests: never precache it nor serve it as a navigation.
-        navigateFallbackDenylist: [/^\/tiles\//],
+        navigateFallbackDenylist: [/^\/tiles\//, /\.txt$/],
         globIgnores: ['tiles/**'],
       },
     }),

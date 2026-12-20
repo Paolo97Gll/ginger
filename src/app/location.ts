@@ -1,4 +1,5 @@
 import type { City } from '../data/cities/cities';
+import { isValidTimeZone } from '../engine';
 import { nearestCity } from './cities';
 import { deviceStorage } from './storage';
 import { Store, useStore } from './store';
@@ -19,6 +20,8 @@ export type GpsStatus = 'off' | 'locating' | 'active' | 'denied' | 'unavailable'
 export interface LocationState {
   location: Location | null;
   gps: GpsStatus;
+  /** Accuracy in metres of the latest GPS fix; kept out of the stored place, so it is never stale across sessions. */
+  accuracy?: number;
 }
 
 /** Loaders of the data modules that must stay out of the initial bundle; injectable for tests. */
@@ -36,6 +39,33 @@ export function distanceMetres(lat1: number, lon1: number, lat2: number, lon2: n
     Math.sin(((lat2 - lat1) * rad) / 2) ** 2 +
     Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(((lon2 - lon1) * rad) / 2) ** 2;
   return 2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+
+/** The place of a dataset city. */
+export function cityPlace(city: City): Location {
+  return {
+    name: city.name,
+    nameIt: city.nameIt ?? undefined,
+    latitude: city.lat,
+    longitude: city.lon,
+    elevation: city.elevation ?? undefined,
+    timezone: city.timezone,
+    source: 'city',
+  };
+}
+
+/** Checks a value read from storage: the place when it is well formed and its time zone is known here, else null. */
+export function parseLocation(stored: unknown): Location | null {
+  const place = stored as Location | null;
+  const valid =
+    place &&
+    Number.isFinite(place.latitude) &&
+    Number.isFinite(place.longitude) &&
+    typeof place.timezone === 'string' &&
+    isValidTimeZone(place.timezone) &&
+    typeof place.name === 'string' &&
+    (place.source === 'gps' || place.source === 'city' || place.source === 'custom');
+  return valid ? place : null;
 }
 
 /**
@@ -93,33 +123,32 @@ export class LocationStore extends Store<LocationState> {
     this.startGps();
   }
 
-  /** Uses a city of the dataset as the place and stops following the GPS. */
+  /**
+   * Uses a city of the dataset as the place and stops following the GPS. A city whose time zone this browser doesn't
+   * know (older Intl data) is ignored: rendering it would throw.
+   */
   selectCity(city: City): void {
+    this.selectPlace(cityPlace(city));
+  }
+
+  /** Uses any non-GPS place (a city, a favorite, a search result, typed coordinates) and stops following the GPS. */
+  selectPlace(place: Location): void {
+    if (!isValidTimeZone(place.timezone)) return;
     this.#stopWatch();
     this.#token++;
     this.#deps.storage.removeItem(GPS_KEY);
-    this.#publish(
-      {
-        name: city.name,
-        nameIt: city.nameIt ?? undefined,
-        latitude: city.lat,
-        longitude: city.lon,
-        elevation: city.elevation ?? undefined,
-        timezone: city.timezone,
-        source: 'city',
-      },
-      'off',
-    );
+    this.#publish(place, 'off');
   }
 
   /** Stops the GPS watch (listeners are removed; nothing keeps running). */
   stopGps(): void {
     this.#stopWatch();
-    this.set({ ...this.state, gps: 'off' });
+    this.set({ location: this.state.location, gps: 'off' });
   }
 
   async #onPosition(position: GeolocationPosition): Promise<void> {
     const { latitude, longitude, altitude } = position.coords;
+    const accuracy = Number.isFinite(position.coords.accuracy) ? position.coords.accuracy : undefined;
     this.#deps.storage.setItem(GPS_KEY, '1');
     const current = this.state.location;
     const moved =
@@ -127,7 +156,8 @@ export class LocationStore extends Store<LocationState> {
       current.source !== 'gps' ||
       distanceMetres(current.latitude, current.longitude, latitude, longitude) > MOVE_THRESHOLD_M;
     if (!moved) {
-      if (this.state.gps !== 'active') this.set({ ...this.state, gps: 'active' });
+      if (this.state.gps !== 'active' || this.state.accuracy !== accuracy)
+        this.set({ ...this.state, gps: 'active', accuracy });
       return;
     }
     const token = ++this.#token;
@@ -143,6 +173,10 @@ export class LocationStore extends Store<LocationState> {
       return;
     }
     if (token !== this.#token) return;
+    if (!isValidTimeZone(timezone)) {
+      this.set({ ...this.state, gps: 'error' });
+      return;
+    }
     const elevation =
       Number.isFinite(altitude) && altitude !== null ? altitude : (nearest?.city.elevation ?? undefined);
     this.#publish(
@@ -156,6 +190,7 @@ export class LocationStore extends Store<LocationState> {
         source: 'gps',
       },
       'active',
+      accuracy,
     );
   }
 
@@ -164,7 +199,7 @@ export class LocationStore extends Store<LocationState> {
     if (error.code === 1) {
       this.#stopWatch();
       this.#deps.storage.removeItem(GPS_KEY);
-      this.set({ ...this.state, gps: 'denied' });
+      this.set({ location: this.state.location, gps: 'denied' });
     } else if (this.state.gps !== 'active') {
       this.set({ ...this.state, gps: 'unavailable' });
     }
@@ -175,22 +210,14 @@ export class LocationStore extends Store<LocationState> {
     this.#watchId = undefined;
   }
 
-  #publish(location: Location, gps: GpsStatus): void {
+  #publish(location: Location, gps: GpsStatus, accuracy?: number): void {
     this.#deps.storage.setItem(LOCATION_KEY, JSON.stringify(location));
-    this.set({ location, gps });
+    this.set({ location, gps, accuracy });
   }
 
   static #load(storage: Storage): Location | null {
     try {
-      const stored = JSON.parse(storage.getItem(LOCATION_KEY));
-      const valid =
-        stored &&
-        Number.isFinite(stored.latitude) &&
-        Number.isFinite(stored.longitude) &&
-        typeof stored.timezone === 'string' &&
-        typeof stored.name === 'string' &&
-        (stored.source === 'gps' || stored.source === 'city');
-      return valid ? (stored as Location) : null;
+      return parseLocation(JSON.parse(storage.getItem(LOCATION_KEY)));
     } catch {
       return null;
     }

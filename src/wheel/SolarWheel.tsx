@@ -177,7 +177,8 @@ export function SolarWheel(props: SolarWheelProps) {
     );
   } else if (options.hub === 'position') {
     const azimuth = displayAzimuth(sun.azimuth, options.north, props.magneticDeclination);
-    const reference = t(`north.${options.north}` as TranslationKey);
+    // Without a declination (loading, or the model can't be trusted here) the azimuth is a true one: say so.
+    const reference = t(props.magneticDeclination === undefined ? 'north.true' : 'north.magnetic');
     hub = (
       <>
         <HubLine y={152} max={40} value={formatElevation(sun.apparentElevation)} unit="°" />

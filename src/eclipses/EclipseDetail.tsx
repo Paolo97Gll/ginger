@@ -7,6 +7,7 @@ import { goBackTo, navigate } from '../app/nav';
 import { useSettings } from '../app/settings';
 import type { Location } from '../app/types';
 import { icons } from '../components/Icons';
+import { MagneticNotice } from '../components/MagneticNotice';
 import { Cell, Value } from '../components/Value';
 import {
   type Contact,
@@ -172,13 +173,20 @@ export function EclipseDetail(props: { id: string; location: Location; wide?: bo
   const settings = useSettings();
   const { location } = props;
   const now = useNow(1000);
-  const declination = useMagneticDeclination(location, settings.north, now);
   const catalog = getCatalog();
   const entry = findEntry(catalog, props.id);
   const circumstances = useMemo(
     () => (entry ? catalog.circumstances(entry.index, location) : null),
     [entry, location.latitude, location.longitude, location.elevation],
   );
+  // The declination of the eclipse day, not of today. Without a maximum nothing is seen here and no direction shown.
+  const greatest = circumstances?.max?.time;
+  const magneticNorth = useMagneticDeclination(
+    location,
+    greatest === undefined ? 'true' : settings.north,
+    greatest ?? now,
+  );
+  const declination = magneticNorth.degrees;
 
   const back = (
     <button class="icon-btn detail-back" aria-label={t('nav.back')} onClick={() => goBackTo('#eclipses')}>
@@ -222,6 +230,8 @@ export function EclipseDetail(props: { id: string; location: Location; wide?: bo
       </header>
 
       {entry.category === 'hybrid' && <p class="muted eclipse-hybrid-note">{t('eclipse.hybridNote')}</p>}
+
+      <MagneticNotice show={magneticNorth.fallback} />
 
       {uncertain && (
         <p class="badge-indicative" role="note">

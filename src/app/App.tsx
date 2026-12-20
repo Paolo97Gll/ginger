@@ -11,6 +11,8 @@ import { TodayTab } from './TodayTab';
 // Heavy or secondary tabs are split into their own chunks.
 const EclipsesTab = lazy(() => import('./EclipsesTab'));
 const MapTab = lazy(() => import('./MapTab'));
+const CreditsScreen = lazy(() => import('./CreditsScreen'));
+const PlacesTab = lazy(() => import('./PlacesTab'));
 const SettingsTab = lazy(() => import('./SettingsTab'));
 
 /** Layout shell: navigation and content area (the navigation comes first in the DOM, CSS places it). Screens are selected through the URL hash (`#today/wheel`). */
@@ -35,8 +37,14 @@ export function App() {
             <EclipsesTab route={route} />
           ) : route.tab === 'map' ? (
             <MapTab />
+          ) : route.tab === 'places' ? (
+            <PlacesTab />
           ) : route.tab === 'settings' ? (
-            <SettingsTab />
+            route.detail === 'credits' ? (
+              <CreditsScreen />
+            ) : (
+              <SettingsTab />
+            )
           ) : (
             <Placeholder titleKey={`tab.${route.tab}` as TranslationKey} />
           )}

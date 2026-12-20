@@ -1,3 +1,5 @@
+export type { Apsides, Apsis } from './apsides';
+export { apsides, APSIS_UNCERTAINTY_MS } from './apsides';
 export { DailyEventsCache } from './cache';
 export type { CrossingDefinition, DailyEvents } from './daily';
 export {
@@ -21,7 +23,7 @@ export { nextEvents, nextMagicLight } from './schedule';
 export type { Seasons } from './seasons';
 export { seasons } from './seasons';
 export type { ApparentSolarTime, SunPosition } from './sun';
-export { apparentSolarTime, equationOfTime, refraction, sunPosition } from './sun';
+export { apparentSolarTime, equationOfTime, refraction, sunDistanceAt, sunPosition } from './sun';
 export type {
   CrossingEventType,
   EventOptions,

@@ -4,6 +4,7 @@ import { localDateOf } from '../../src/engine';
 import {
   azimuthFor,
   compassLabel,
+  formatAccuracy,
   formatAzimuth,
   formatClock,
   formatCountdown,
@@ -108,6 +109,8 @@ describe('dates and names', () => {
     expect(formatDateLabel({ year: 2026, month: 12, day: 18 }, 'it')).toBe('ven 18 dic');
     expect(formatDateLabel({ year: 2027, month: 12, day: 18 }, 'en', true)).toBe('Sat 18 Dec 2027');
     expect(formatDateLabel({ year: 2027, month: 12, day: 18 }, 'it', true)).toBe('sab 18 dic 2027');
+    expect(formatDateLabel({ year: 2027, month: 12, day: 18 }, 'en', true, false)).toBe('18 Dec 2027');
+    expect(formatDateLabel({ year: 2027, month: 12, day: 18 }, 'it', true, false)).toBe('18 dic 2027');
   });
 
   it('titles a GPS place "Current location" and keeps the nearest city as a detail', () => {
@@ -131,5 +134,24 @@ describe('dates and names', () => {
     expect(formatPlaceDetail({ ...far, latitude: -33.8688, longitude: 151.2 }, 'it', it_)).toBe('33,87° S, 151,20° E');
     expect(formatPlaceDetail(far, 'it', it_)).toBe('45,70° N, 8,89° O');
     expect(formatPlaceLine(far, 'en', en)).toBe('Current location, 45.70° N, 8.89° W');
+  });
+});
+
+describe('unnamed custom places', () => {
+  it('are titled "Near <city>" or by their coordinates', () => {
+    const near = { name: 'Milan', nameIt: 'Milano', latitude: 45.7, longitude: 8.89, source: 'custom' as const };
+    expect(formatPlaceTitle(near, 'en', en)).toBe('Near Milan');
+    expect(formatPlaceTitle(near, 'it', it_)).toBe('Vicino a Milano');
+    expect(formatPlaceDetail(near, 'en', en)).toBeNull();
+    expect(formatPlaceTitle({ ...near, name: '', nameIt: undefined }, 'en', en)).toBe('45.70° N, 8.89° E');
+  });
+});
+
+describe('formatAccuracy', () => {
+  it('rounds to whole metres and switches to kilometres from 1000 m', () => {
+    expect(formatAccuracy(14.6, 'en', en)).toBe('Accuracy ±15 m');
+    expect(formatAccuracy(14.6, 'it', it_)).toBe('Precisione ±15 m');
+    expect(formatAccuracy(1530, 'en', en)).toBe('Accuracy ±1.5 km');
+    expect(formatAccuracy(1530, 'it', it_)).toBe('Precisione ±1,5 km');
   });
 });

@@ -56,6 +56,16 @@ body {
   font-weight: 600;
 }
 
+/* Permanent notice about the data shown (e.g. magnetic north unavailable): dashed outline, description text. */
+.notice {
+  margin: 0;
+  padding: var(--row-pad) var(--card-pad);
+  border: 1px dashed var(--mut);
+  border-radius: var(--r-card);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
 /* The one description style: muted, small, same leading (also .setting-hint, .cell-sub and the other captions). */
 .muted {
   color: var(--mut);
@@ -439,6 +449,12 @@ body {
   background: color-mix(in srgb, var(--acc) 12%, transparent);
 }
 
+/* The preview of a picked place asks for a choice (use or save it): same call-out colours as the exploration. */
+.places .preview {
+  border: 1px solid var(--acc);
+  background: color-mix(in srgb, var(--acc) 12%, transparent);
+}
+
 .when-exploring .when-state {
   color: var(--acc);
 }
@@ -783,6 +799,75 @@ body {
 .search-empty {
   color: var(--mut);
   font-size: 0.8125rem;
+}
+
+/* Places tab */
+.places > .card {
+  margin-top: var(--gap);
+}
+
+.places .city-search {
+  margin-top: 0;
+}
+
+.places .online-search,
+.places .coords-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-s);
+  margin-top: var(--gap-s);
+}
+
+.places .coords-form {
+  margin-top: 0;
+}
+
+.places .coords-form p,
+.places .online-search p,
+.places .preview p {
+  margin: 0;
+}
+
+.places .preview .notice,
+.places .preview .welcome-actions {
+  margin-top: var(--gap-s);
+}
+
+.places .search-input {
+  border-radius: var(--r-pill);
+}
+
+.favorites {
+  margin-top: 0;
+}
+
+.favorites li {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid var(--line);
+}
+
+.favorites li:first-child {
+  border-top: 0;
+}
+
+/* The coordinates always sit under the name, whatever the width. */
+.favorites .search-result {
+  flex: 1;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 0;
+  min-width: 0;
+  border-top: 0;
+}
+
+.favorites .icon-btn {
+  flex: none;
+}
+
+.coords-error {
+  color: var(--fg);
 }
 
 /* Settings */
@@ -1138,7 +1223,6 @@ body {
   .today .wheel-card {
     grid-column: 1;
     grid-row: 2 / span 2;
-    align-self: stretch;
   }
 
   .today .cells-current {
@@ -1150,6 +1234,28 @@ body {
     grid-column: 2;
     grid-row: 3;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* A notice under the header takes its own full-width row and pushes the dashboard down by one. */
+  .today > .notice {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .today:has(> .notice) {
+    grid-template-rows: auto auto auto 1fr;
+  }
+
+  .today:has(> .notice) .wheel-card {
+    grid-row: 3 / span 2;
+  }
+
+  .today:has(> .notice) .cells-current {
+    grid-row: 3;
+  }
+
+  .today:has(> .notice) .cells:not(.cells-current) {
+    grid-row: 4;
   }
 
   /* A lone cell between full-width ones (polar days) takes the whole row instead of leaving a hole. */
@@ -1198,5 +1304,110 @@ body {
     padding: 0 0.875rem;
     border-radius: var(--r-pill);
     font-size: 0.9375rem;
+  }
+}
+
+/* Credits screen: one row per source, separated by 1px dividers. */
+.credit-list {
+  margin: 0 0 var(--gap-s);
+  padding: 0;
+  list-style: none;
+}
+
+.credit-row {
+  padding: var(--row-pad) 0;
+  border-top: 1px solid var(--line);
+}
+
+.credit-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.credit-name {
+  color: var(--fg);
+  font-weight: 500;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+/* View selector (Day | Year) under the place title; as wide as the date stepper on wide screens. */
+.view-pick {
+  margin-top: var(--gap);
+}
+
+.view-pick .setting {
+  padding: 0;
+}
+
+@media (min-width: 40rem) {
+  .view-pick {
+    max-width: 20rem;
+  }
+}
+
+/* Year view: the year stepper, then cards that keep the height of their content. */
+.year-view {
+  display: grid;
+  gap: var(--gap);
+}
+
+.year-view > .when {
+  margin-top: 0;
+}
+
+/* The year is short: stepper and a round reset button share one line at every width. */
+.year-view .when {
+  flex-wrap: nowrap;
+}
+
+.year-view .when-day {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.year-view .year-reset {
+  flex: none;
+  width: var(--control-h);
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 40rem) {
+  .year-view .when-day {
+    flex: none;
+    width: 14rem;
+  }
+}
+
+.year-body {
+  display: grid;
+  gap: var(--gap);
+  align-items: start;
+}
+
+/* On narrow screens the columns add no layout of their own: the cards follow one another, one gap apart. */
+.year-col {
+  display: contents;
+}
+
+/* The grid gap already spaces the cards: no extra margin between sibling cards. */
+.year-body .card {
+  margin-top: 0;
+}
+
+@media (min-width: 64rem) {
+  .today > .year-view {
+    grid-column: 1 / -1;
+  }
+
+  /* Two independent columns, each as tall as its own cards. */
+  .year-body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .year-col {
+    display: grid;
+    gap: var(--gap);
   }
 }

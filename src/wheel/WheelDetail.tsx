@@ -6,6 +6,7 @@ import { useMemo } from 'preact/hooks';
 import type { WheelDetailProps } from '../app/types';
 import { Section } from '../components/Controls';
 import { icons } from '../components/Icons';
+import { MagneticNotice } from '../components/MagneticNotice';
 import { dayOffset } from '../engine';
 import { formatPlaceTitle } from '../format';
 import { useLanguage, useT } from '../i18n';
@@ -44,7 +45,7 @@ const TWILIGHTS = ['astronomical', 'nautical', 'civil'];
  * Row of a card: caption (with a muted line under it), value, a muted note under the value and, when given, muted
  * lines across the whole row under both.
  */
-function Row(props: {
+export function Row(props: {
   label: string;
   hint?: string;
   swatch?: string;
@@ -185,6 +186,8 @@ export function WheelDetail(props: WheelDetailProps) {
           </p>
         </div>
       </header>
+
+      <MagneticNotice show={!!props.magneticFallback} />
 
       <div class="wheel-body">
         <div class="card wheel-card">

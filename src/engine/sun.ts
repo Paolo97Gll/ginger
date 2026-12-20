@@ -208,6 +208,12 @@ export function apparentLongitudeAt(timeMs: number): number {
   return mod360(scratch[LONGITUDE]);
 }
 
+/** Earth-Sun distance in AU (heliocentric radius of the VSOP87D theory). */
+export function sunDistanceAt(timeMs: number): number {
+  sunKernel(timeMs);
+  return scratch[DISTANCE];
+}
+
 /**
  * Atmospheric refraction in degrees for a true (geometric) elevation, standard conditions (Saemundsson's formula,
  * 1010 mbar and 10 C). It is smoothly faded to zero between -1.5 and -4.5 degrees, where it has no physical meaning.

@@ -209,8 +209,9 @@ export function magneticDeclination(
   epochMs: number,
   altitudeMetres = 0,
 ): MagneticDeclination {
-  const field = magneticField(lat, lon, altitudeMetres, epochMs);
+  // Pass the decimal year: an epoch within 10 s of 1970 would otherwise be read as a year.
   const year = decimalYear(epochMs);
+  const field = magneticField(lat, lon, altitudeMetres, year);
   const degrees = Number.isFinite(field.declination) ? wrapDegrees(field.declination) : 0;
   return {
     degrees,

@@ -41,7 +41,7 @@ describe('daily events', () => {
   });
 
   it('orders the events chronologically on an ordinary day', () => {
-    const day = dailyEvents({ latitude: 45.8206, longitude: 8.8251 }, date(2026, 10, 15), 'Europe/Rome');
+    const day = dailyEvents({ latitude: 41.9028, longitude: 12.4964 }, date(2026, 10, 15), 'Europe/Rome');
     const order = [
       'astronomicalDawn',
       'nauticalDawn',

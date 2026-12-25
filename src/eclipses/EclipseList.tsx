@@ -6,7 +6,7 @@ import type { Location } from '../app/types';
 import { Segmented, Toggle } from '../components/Controls';
 import { icons } from '../components/Icons';
 import { type EclipseCircumstances, type EclipseEntry, type EclipseFilter } from '../eclipse';
-import { EM_DASH } from '../format';
+import { EM_DASH, formatPlaceLine } from '../format';
 import { useLanguage, useT } from '../i18n';
 import type { TranslationKey } from '../i18n/en';
 import { eclipseId, getCatalog } from './catalog';
@@ -118,9 +118,10 @@ function EclipseRowItem(props: { row: EclipseRow; now: number; timeZone: string;
   );
 }
 
-/** Upcoming eclipses for the shared place: place selector, type and visibility filters, rows from the next eclipse. */
+/** Upcoming eclipses for the shared place: its name, type and visibility filters, rows from the next eclipse. */
 export function EclipseList(props: { location: Location; selected?: string }) {
   const t = useT();
+  const language = useLanguage();
   const { location } = props;
   // Rows only show days and hide an eclipse hours after its maximum, so an hourly tick is plenty.
   const now = useNow(3_600_000);
@@ -144,7 +145,7 @@ export function EclipseList(props: { location: Location; selected?: string }) {
       <header class="today-head">
         <div class="today-title">
           <h1 class="title">{t('tab.eclipses')}</h1>
-          <p class="subtitle">{t('eclipse.subtitle')}</p>
+          <p class="subtitle place-detail">{formatPlaceLine(location, language, t)}</p>
         </div>
       </header>
 

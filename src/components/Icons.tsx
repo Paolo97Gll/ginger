@@ -59,6 +59,44 @@ export const icons: Record<string, JSX.Element> = {
       <path d="M6 6l12 12M18 6L6 18" />
     </svg>
   ),
+  up: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 15l6-6 6 6" />
+    </svg>
+  ),
+  down: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  ),
+  plus: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  ),
+  minus: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 12h14" />
+    </svg>
+  ),
+  locate: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="7" />
+      <circle cx="12" cy="12" r="2" />
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+    </svg>
+  ),
+  addPoint: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 8v8M8 12h8" />
+      <circle cx="12" cy="12" r="9" />
+    </svg>
+  ),
+  star: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.8-5.3-2.9-5.3 2.9 1.1-5.8-4.3-4.1 5.9-.8z" />
+    </svg>
+  ),
   reset: (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M4 12a8 8 0 1 0 2.6-5.9" />

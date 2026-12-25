@@ -22,9 +22,9 @@
   --p5: #ffd45a;
 
   /* Map */
-  --land: #dfe3ee;
-  --ocean: #f4f6fb;
-  --shade: #101a44;
+  --land: #e4e6ec;
+  --ocean: #f3f6fb;
+  --shade: #343a55;
 
   --font-ui: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
@@ -69,8 +69,8 @@
     --p4: #c9879c;
     --p5: #ffd45a;
 
-    --land: #34405e;
-    --ocean: #131a2e;
-    --shade: #000000;
+    --land: #343e5a;
+    --ocean: #1e2b4c;
+    --shade: #060914;
   }
 }

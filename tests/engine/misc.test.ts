@@ -143,11 +143,11 @@ describe('equation of time and apparent solar time', () => {
 
 describe('sun position details', () => {
   it('has the solstice noon elevation and the aphelion distance', () => {
-    const varese: Place = { latitude: 45.8206, longitude: 8.8251 };
-    const noon = dailyEvents(varese, { year: 2024, month: 6, day: 20 }, 'UTC').solarNoon;
-    expect(sunPosition(noon, varese).elevation).toBeCloseTo(90 - 45.8206 + 23.44, 1);
-    const july = sunPosition(Date.UTC(2026, 6, 6), varese);
-    const january = sunPosition(Date.UTC(2026, 0, 3), varese);
+    const rome: Place = { latitude: 41.9028, longitude: 12.4964 };
+    const noon = dailyEvents(rome, { year: 2024, month: 6, day: 20 }, 'UTC').solarNoon;
+    expect(sunPosition(noon, rome).elevation).toBeCloseTo(90 - 41.9028 + 23.44, 1);
+    const july = sunPosition(Date.UTC(2026, 6, 6), rome);
+    const january = sunPosition(Date.UTC(2026, 0, 3), rome);
     expect(july.distance).toBeCloseTo(1.0167, 3);
     expect(january.distance).toBeCloseTo(0.9833, 3);
     expect(july.semiDiameter).toBeLessThan(january.semiDiameter);
@@ -163,7 +163,7 @@ describe('sun position details', () => {
 });
 
 describe('daily events cache', () => {
-  const place: Place = { latitude: 45.8206, longitude: 8.8251, elevation: 382 };
+  const place: Place = { latitude: 41.9028, longitude: 12.4964, elevation: 21 };
   const day = { year: 2026, month: 3, day: 1 };
 
   it('hits on repeated requests and misses on different keys', () => {
@@ -181,11 +181,11 @@ describe('daily events cache', () => {
 
   it('rounds the coordinates, so nearby requests share an entry and results never depend on the history', () => {
     const cache = new DailyEventsCache();
-    const a = cache.get({ ...place, latitude: 45.82061 }, day, 'Europe/Rome');
-    const b = cache.get({ ...place, latitude: 45.82059 }, day, 'Europe/Rome');
+    const a = cache.get({ ...place, latitude: 41.90281 }, day, 'Europe/Rome');
+    const b = cache.get({ ...place, latitude: 41.90279 }, day, 'Europe/Rome');
     expect(b).toBe(a);
     expect(cache.stats.hits).toBe(1);
-    expect(a).toEqual(new DailyEventsCache().get({ ...place, latitude: 45.82059 }, day, 'Europe/Rome'));
+    expect(a).toEqual(new DailyEventsCache().get({ ...place, latitude: 41.90279 }, day, 'Europe/Rome'));
   });
 
   it('evicts the least recently used day', () => {

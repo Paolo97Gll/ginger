@@ -6,6 +6,8 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig(({ mode }) => ({
   // The generated city dataset is a binary asset (also imported as an inline asset by the tests).
   assetsInclude: ['**/*.bin'],
+  // MapLibre alone is about 1 MB, in a chunk loaded only with the map.
+  build: { chunkSizeWarningLimit: 1100 },
   plugins: [
     preact(),
     VitePWA({
@@ -29,9 +31,9 @@ export default defineConfig(({ mode }) => ({
         // woff2 only: every browser with service workers supports it, the .woff fallbacks would only add ~175 kB.
         globPatterns: ['**/*.{js,css,html,woff2,svg,png,json,webmanifest,bin,txt}'],
         navigateFallback: 'index.html',
-        // The PMTiles file is huge and read through Range requests: never precache it nor serve it as a navigation.
-        navigateFallbackDenylist: [/^\/tiles\//, /\.txt$/],
-        globIgnores: ['tiles/**'],
+        navigateFallbackDenylist: [/^\/map\//, /\.txt$/],
+        // The offline map is large and downloaded by the app itself (src/map/offlineMap.ts).
+        globIgnores: ['map/**'],
       },
     }),
     // The Cloudflare plugin moves the output to .cloudflare/: only the deploy build uses it, dist/ stays for Docker and preview.

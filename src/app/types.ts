@@ -40,6 +40,7 @@ export interface Settings extends WheelOptions {
   language?: Language;
   /** Sound cue at the contacts in the "Eclipse in progress" screen. */
   eclipseSound: boolean;
+  mapProjection: 'globe' | 'mercator';
 }
 
 /** Defaults of the settings. */
@@ -49,6 +50,7 @@ export const defaultSettings: Settings = {
   hub: 'position',
   elevationCorrection: true,
   eclipseSound: false,
+  mapProjection: 'globe',
 };
 
 /** Props of the `SolarWheel` component (`src/wheel/SolarWheel.tsx`). */

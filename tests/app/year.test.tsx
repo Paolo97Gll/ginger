@@ -3,6 +3,7 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { explorationStore } from '../../src/app/exploration';
 import { cityPlace, locationStore } from '../../src/app/location';
 import { parseHash } from '../../src/app/nav';
 import { TodayTab } from '../../src/app/TodayTab';
@@ -37,6 +38,17 @@ async function show(detail: 'year' | undefined) {
     await vi.dynamicImportSettled();
   });
 }
+/** Mounts the year view alone, starting at the given year. */
+async function showYear(year: number) {
+  await act(async () => {
+    render(
+      <I18nProvider language="en">
+        <YearView location={cityPlace(milan)} initialYear={year} north="true" />
+      </I18nProvider>,
+      container,
+    );
+  });
+}
 const q = (selector: string) => container.querySelector(selector) as HTMLElement;
 const click = (element: Element) => act(() => void element.dispatchEvent(new MouseEvent('click', { bubbles: true })));
 
@@ -49,6 +61,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   act(() => render(null, container));
+  explorationStore.leave();
   container.remove();
   vi.useRealTimers();
 });
@@ -125,8 +138,10 @@ describe('year view', () => {
   });
 
   it('steps the year and stops at the limits', async () => {
-    await show('year');
-    for (let i = 0; i < 200; i++) click(q('[aria-label="Previous year"]'));
+    await showYear(1901);
+    click(q('[aria-label="Previous year"]'));
+    click(q('[aria-label="Previous year"]'));
+    expect(q('.year-view .date-label').textContent).toBe('1900');
     expect((q('[aria-label="Previous year"]') as HTMLButtonElement).disabled).toBe(true);
   });
 
@@ -147,9 +162,8 @@ describe('year view', () => {
   });
 
   it('shows only dates, marked approximate, after 2100', async () => {
-    await show('year');
-    for (let i = 0; i < 80; i++) click(q('[aria-label="Next year"]'));
-    expect(q('.year-view .date-label').textContent).toBe('2106');
+    await showYear(2101);
+    expect(q('.year-view .date-label').textContent).toBe('2101');
     const value = container.querySelector('.wd-row .wd-value');
     expect(value.querySelector('.wheel-mono')).not.toBeNull();
     expect(value.querySelectorAll('.wheel-mono')).toHaveLength(1);

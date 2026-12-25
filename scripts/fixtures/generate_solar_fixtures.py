@@ -68,7 +68,6 @@ class Place(NamedTuple):
 
 PLACES = [
     Place("London", 51.5074, -0.1278, 11, "Europe/London"),
-    Place("Varese", 45.8206, 8.8251, 382, "Europe/Rome"),
     Place("Rome", 41.9028, 12.4964, 21, "Europe/Rome"),
     Place("Madrid", 40.4168, -3.7038, 667, "Europe/Madrid"),
     Place("Moscow", 55.7558, 37.6173, 156, "Europe/Moscow"),
@@ -168,7 +167,7 @@ EXTRA_DATES = [
 ]
 EXTRA_DATE_PLACES = {
     "London",
-    "Varese",
+    "Rome",
     "Tromso",
     "Sydney",
     "Ushuaia",

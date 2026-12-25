@@ -283,7 +283,8 @@
   font-weight: 600;
 }
 
-.live-button {
+.live-button,
+.eclipse-map-button {
   width: 100%;
 }
 

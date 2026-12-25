@@ -72,6 +72,25 @@ describe('option controls', () => {
   });
 });
 
+describe('map section', () => {
+  it('chooses between the globe, the default, and the flat map', async () => {
+    await act(() =>
+      render(
+        <I18nProvider language="it">
+          <SettingsTab />
+        </I18nProvider>,
+        host,
+      ),
+    );
+    const radio = (name: string) =>
+      [...host.querySelectorAll('[role=radio]')].find((r) => r.textContent === name) as HTMLElement;
+    expect(radio('Globo').getAttribute('aria-checked')).toBe('true');
+    await act(() => radio('Piana').click());
+    expect(settingsStore.state.mapProjection).toBe('mercator');
+    expect(radio('Piana').getAttribute('aria-checked')).toBe('true');
+  });
+});
+
 describe('place section', () => {
   it('only links to the Places tab', async () => {
     location.hash = '#settings';

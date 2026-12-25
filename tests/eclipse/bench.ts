@@ -10,7 +10,7 @@ function time(label: string, runs: number, task: (i: number) => void): void {
 }
 
 const records = getEclipseRecords();
-const place = { latitude: 45.8206, longitude: 8.8251, elevation: 382 };
+const place = { latitude: 41.9028, longitude: 12.4964, elevation: 21 };
 const total = records.find((r) => r.year === 2026 && r.month === 8);
 const circumstances = localCircumstances(total, { latitude: 41.39, longitude: 2.17 });
 

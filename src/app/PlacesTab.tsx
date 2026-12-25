@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 
 import { icons } from '../components/Icons';
-import { formatCoordinates, formatPlaceTitle } from '../format';
+import { formatCoordinates, formatPlaceLine, formatPlaceTitle } from '../format';
 import { type Language, useLanguage, useT } from '../i18n';
+import { requestPick } from '../map/request';
 import { CitySearch } from './CitySearch';
 import { parseCoordinates, placeAt } from './coordinates';
 import { favoritesStore, useFavorites } from './favorites';
@@ -17,6 +18,12 @@ type Translate = ReturnType<typeof useT>;
 function choosePlace(place: Location): void {
   locationStore.selectPlace(place);
   navigate('#today');
+}
+
+/** Opens the map crosshair on the place. */
+function showOnMap(place: Location): void {
+  requestPick(place);
+  navigate('#map');
 }
 
 /** Elevation line such as "122 m". */
@@ -191,6 +198,9 @@ function Preview(props: { place: Location; onDone: () => void }) {
             <button class="btn btn-secondary" onClick={() => add(false)}>
               {t('places.add')}
             </button>
+            <button class="btn btn-secondary" onClick={() => showOnMap(place)}>
+              {t('places.showOnMap')}
+            </button>
           </>
         )}
       </div>
@@ -198,17 +208,18 @@ function Preview(props: { place: Location; onDone: () => void }) {
   );
 }
 
-/** Places tab: search (offline, then online on request), coordinates entry, preview and the favorites list. */
+/** Places tab: the current place, search (offline, then online on request), coordinates entry, preview and the favorites list. */
 export default function PlacesTab() {
   const t = useT();
   const language = useLanguage();
   const favorites = useFavorites();
-  const { gps } = useLocationState();
+  const { location, gps } = useLocationState();
   const [preview, setPreview] = useState<Location | null>(null);
 
   return (
     <div class="places">
       <h1 class="title">{t('tab.places')}</h1>
+      {location && <p class="subtitle place-detail">{formatPlaceLine(location, language, t)}</p>}
 
       <section class="card">
         <h2>{t('places.current')}</h2>

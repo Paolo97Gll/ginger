@@ -17,12 +17,15 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "icons": "node scripts/generate-icons.mjs",
-    "deploy": "vite build --mode cloudflare && cf deploy --prebuilt"
+    "map": "node scripts/map/build-map.mjs",
+    "deploy": "node scripts/map/check-map.mjs && vite build --mode cloudflare && cf deploy --prebuilt"
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@fontsource/manrope": "^5.3.2",
     "@photostructure/tz-lookup": "^11.8.0",
+    "maplibre-gl": "^6.23.1",
+    "pmtiles": "^4.5.0",
     "preact": "^11.3.0"
   },
   "devDependencies": {

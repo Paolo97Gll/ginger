@@ -1,6 +1,6 @@
 .DS_Store
-data/tiles/*
-!data/tiles/.gitkeep
+# Offline map, built by `pnpm map`
+public/map/
 *.env
 !*.env.example
 .claude/settings.local.json

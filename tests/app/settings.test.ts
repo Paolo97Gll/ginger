@@ -23,13 +23,14 @@ describe('SettingsStore', () => {
     const store = new SettingsStore(storage);
     let notified = 0;
     store.subscribe(() => notified++);
-    store.update({ north: 'magnetic', language: 'it', hub: 'shadow' });
+    store.update({ north: 'magnetic', language: 'it', hub: 'shadow', mapProjection: 'mercator' });
     expect(notified).toBe(1);
     const reloaded = new SettingsStore(storage);
     expect(reloaded.state).toMatchObject({
       north: 'magnetic',
       language: 'it',
       hub: 'shadow',
+      mapProjection: 'mercator',
       elevationCorrection: true,
     });
   });
@@ -46,7 +47,13 @@ describe('SettingsStore', () => {
     expect(new SettingsStore(memoryStorage({ 'ginger.settings': '{not json' })).state).toEqual(defaultSettings);
     const store = new SettingsStore(
       memoryStorage({
-        'ginger.settings': JSON.stringify({ north: 'up', hub: 3, language: 'fr', showMagicLight: false }),
+        'ginger.settings': JSON.stringify({
+          north: 'up',
+          hub: 3,
+          language: 'fr',
+          mapProjection: 'flat',
+          showMagicLight: false,
+        }),
       }),
     );
     expect(store.state).toEqual({ ...defaultSettings, showMagicLight: false });

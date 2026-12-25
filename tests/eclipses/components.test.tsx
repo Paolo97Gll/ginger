@@ -117,7 +117,7 @@ describe('EclipseList', () => {
     expect(rows[0].parentElement.getAttribute('data-next')).toBe('');
     expect(rows[0].textContent).toContain('Next');
     expect(rows[0].textContent).toContain('Saturday 6 February 2027');
-    expect(container.querySelector('.subtitle').textContent).toBe('Upcoming solar eclipses to 2200 · offline');
+    expect(container.querySelector('.subtitle').textContent).toBe(tarifa.name);
     expect(text()).not.toContain('Saros');
   });
 
@@ -146,7 +146,6 @@ describe('EclipseList', () => {
     await show(<EclipseList location={milan} />, 'it');
     expect(text()).toContain('Non visibile qui');
     expect(text()).toContain('Prossima');
-    expect(text()).toContain('Prossime eclissi solari fino al 2200 · offline');
     expect(radios().map((r) => r.textContent)).toEqual(['Tutte', 'Totali', 'Anulari', 'Parziali']);
     expect(visibleSwitch().textContent).toBe('Visibili qui');
     expect(text()).not.toContain('Saros');

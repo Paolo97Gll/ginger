@@ -30,7 +30,7 @@ import {
 } from '../format';
 import { useLanguage, useT } from '../i18n';
 import type { TranslationKey } from '../i18n/en';
-import { eclipseId, findEntry, getCatalog } from './catalog';
+import { findEntry, getCatalog } from './catalog';
 import { formatContactDelta, formatDuration, formatEclipseDate, formatMagnitude, formatObscuration } from './format';
 
 const SkySection = lazy(() => import('./sky/SkySection'));
@@ -167,7 +167,7 @@ export function liveAvailable(circumstances: EclipseCircumstances, now: number, 
 }
 
 /** Detail of one eclipse for the shared place: seen kind, contacts, durations, magnitude and live support. */
-export function EclipseDetail(props: { id: string; location: Location; wide?: boolean }) {
+export function EclipseDetail(props: { id: string; location: Location; point?: boolean; wide?: boolean }) {
   const t = useT();
   const language = useLanguage();
   const settings = useSettings();
@@ -269,10 +269,18 @@ export function EclipseDetail(props: { id: string; location: Location; wide?: bo
         )}
       </div>
 
+      <button class="btn btn-secondary eclipse-map-button" onClick={() => navigate(`map/eclipse/${props.id}`)}>
+        {icons.map}
+        {t('eclipse.showMap')}
+      </button>
+
       {inProgress && <InProgress state={state} circumstances={circumstances} now={now} />}
 
       {liveAvailable(circumstances, now, zone) && (
-        <button class="btn btn-primary live-button" onClick={() => navigate(`eclipses/${eclipseId(record)}/live`)}>
+        <button
+          class="btn btn-primary live-button"
+          onClick={() => navigate(`eclipses/${props.id}${props.point ? '/point' : ''}/live`)}
+        >
           {t('eclipse.openLive')}
         </button>
       )}

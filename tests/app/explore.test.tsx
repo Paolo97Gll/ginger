@@ -5,6 +5,7 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { explorationStore } from '../../src/app/exploration';
 import { locationStore } from '../../src/app/location';
 import { TodayTab } from '../../src/app/TodayTab';
 import type { City } from '../../src/data/cities/cities';
@@ -76,6 +77,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   act(() => render(null, container));
+  explorationStore.leave();
   container.remove();
   vi.useRealTimers();
 });

@@ -11,7 +11,7 @@ import {
 } from '../../src/eclipse';
 
 const places = {
-  varese: { latitude: 45.82, longitude: 8.83, elevation: 382 },
+  rome: { latitude: 41.9028, longitude: 12.4964, elevation: 21 },
   reykjavik: { latitude: 64.15, longitude: -21.94 },
   sydney: { latitude: -33.87, longitude: 151.21 },
   southPole: { latitude: -90, longitude: 0 },
@@ -78,23 +78,23 @@ describe('EclipseCatalog', () => {
   it('answers visibility lazily and consistently with the full computation', () => {
     const fresh = new EclipseCatalog();
     for (const entry of fresh.list()) {
-      expect(fresh.isVisible(entry.index, places.varese)).toBe(localCircumstances(entry.record, places.varese).visible);
+      expect(fresh.isVisible(entry.index, places.rome)).toBe(localCircumstances(entry.record, places.rome).visible);
     }
   });
 
   it('caches the circumstances for the last place and drops them when the place changes', () => {
     const fresh = new EclipseCatalog();
-    const a = fresh.circumstances(10, places.varese);
-    expect(fresh.circumstances(10, places.varese)).toBe(a);
+    const a = fresh.circumstances(10, places.rome);
+    expect(fresh.circumstances(10, places.rome)).toBe(a);
     const b = fresh.circumstances(10, places.sydney);
     expect(b).not.toBe(a);
-    expect(fresh.circumstances(10, places.varese)).not.toBe(a);
-    expect(fresh.circumstances(10, places.varese)).toEqual(a);
+    expect(fresh.circumstances(10, places.rome)).not.toBe(a);
+    expect(fresh.circumstances(10, places.rome)).toEqual(a);
   });
 
   it('finds the next visible eclipse and nothing visible is skipped', () => {
     const now = Date.UTC(2026, 11, 19);
-    for (const place of [places.varese, places.reykjavik, places.sydney, places.fiji]) {
+    for (const place of [places.rome, places.reykjavik, places.sydney, places.fiji]) {
       const next = nextEclipseFor(place, now);
       expect(next).not.toBeNull();
       expect(next.circumstances.visible).toBe(true);
@@ -112,15 +112,15 @@ describe('EclipseCatalog', () => {
     const now = Date.UTC(2026, 11, 19);
     const total = nextEclipseFor(places.reykjavik, now, 'total');
     expect(total.entry.category).toBe('total');
-    expect(nextEclipseFor(places.varese, Date.UTC(2201, 0, 1))).toBeNull();
+    expect(nextEclipseFor(places.rome, Date.UTC(2201, 0, 1))).toBeNull();
   });
 
   it('screens the whole catalog for a place fast', () => {
     const start = performance.now();
     const fresh = new EclipseCatalog();
-    for (const entry of fresh.list()) mayBeVisible(entry.record, places.varese);
+    for (const entry of fresh.list()) mayBeVisible(entry.record, places.rome);
     expect(performance.now() - start).toBeLessThan(200);
-    const count = fresh.list().filter((e) => fresh.isVisible(e.index, places.varese)).length;
+    const count = fresh.list().filter((e) => fresh.isVisible(e.index, places.rome)).length;
     expect(count).toBeGreaterThan(20);
     expect(performance.now() - start).toBeLessThan(2000);
   });

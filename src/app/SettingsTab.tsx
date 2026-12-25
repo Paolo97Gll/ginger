@@ -5,6 +5,7 @@ import { WheelOptions } from '../wheel/WheelOptions';
 import { useLocationState } from './location';
 import { navigate } from './nav';
 import { settingsStore, useSettings } from './settings';
+import type { Settings } from './types';
 
 type LanguageChoice = 'auto' | Language;
 
@@ -48,6 +49,19 @@ export default function SettingsTab() {
             { value: 'it', label: t('settings.langIt') },
           ]}
           onChange={(value) => settingsStore.update({ language: value === 'auto' ? undefined : value })}
+        />
+      </Section>
+
+      <Section title={t('settings.map')}>
+        <Segmented<Settings['mapProjection']>
+          label={t('settings.map')}
+          hideLabel
+          value={settings.mapProjection}
+          options={[
+            { value: 'globe', label: t('settings.mapGlobe') },
+            { value: 'mercator', label: t('settings.mapFlat') },
+          ]}
+          onChange={(mapProjection) => settingsStore.update({ mapProjection })}
         />
       </Section>
 

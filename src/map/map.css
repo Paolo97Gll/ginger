@@ -1,0 +1,546 @@
+/* Map tab: full-bleed map with floating controls; from 48rem the card and the favorites sit in a side panel. */
+.content:has(> .map-screen) {
+  display: flex;
+  overflow: hidden;
+  padding: 0;
+}
+
+.content > .map-screen {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+}
+
+.map-area {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  /* Keeps the map's own stacking (markers, controls) below the card laid over it on narrow screens. */
+  isolation: isolate;
+}
+
+/* MapLibre makes its container relative: it is sized rather than positioned. */
+.map-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.map-canvas .maplibregl-canvas:focus-visible {
+  outline-offset: -2px;
+}
+
+.map-broken {
+  position: absolute;
+  inset: 40% var(--page-pad) auto;
+  text-align: center;
+}
+
+.map-mono {
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* Floating controls: pills over the map. */
+.map-time,
+.map-back {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + var(--page-pad));
+  left: var(--page-pad);
+  z-index: 1;
+}
+
+.map-buttons {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + var(--page-pad));
+  right: var(--page-pad);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-s);
+}
+
+.map-buttons .icon-btn,
+.map-time-pill,
+.map-back {
+  background: var(--surf);
+  color: var(--fg);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
+}
+
+.map-time {
+  right: calc(var(--page-pad) + var(--control-h) + var(--gap));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap-s);
+  /* Only the pill and the panel take taps, not the empty rest of the row. */
+  pointer-events: none;
+}
+
+.map-time > * {
+  pointer-events: auto;
+}
+
+.map-time-pill {
+  padding: 0 var(--gap) 0 var(--card-pad);
+  border: 1px solid transparent;
+  gap: var(--gap-s);
+}
+
+.map-time-state {
+  color: var(--mut);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.map-time-exploring .map-time-pill {
+  border-color: var(--acc);
+}
+
+.map-time-exploring .map-time-state {
+  color: var(--acc);
+}
+
+.map-time-chevron {
+  display: flex;
+  color: var(--mut);
+}
+
+.map-time-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-s);
+  width: 100%;
+  max-width: 20rem;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.2);
+}
+
+.map-time-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--gap-s);
+}
+
+.map-slider {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 1.75rem;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.map-slider::-webkit-slider-runnable-track {
+  height: 0.625rem;
+  border-radius: var(--r-pill);
+  background: var(--track, var(--line));
+}
+
+.map-slider::-moz-range-track {
+  height: 0.625rem;
+  border-radius: var(--r-pill);
+  background: var(--track, var(--line));
+}
+
+.map-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: -0.4375rem;
+  border: 3px solid var(--bg);
+  border-radius: var(--r-pill);
+  background: var(--acc);
+}
+
+.map-slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 3px solid var(--bg);
+  border-radius: var(--r-pill);
+  background: var(--acc);
+}
+
+.map-slider-ticks {
+  display: flex;
+  justify-content: space-between;
+  color: var(--mut);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+}
+
+/* Markers. */
+.map-selected,
+.map-here,
+.map-place {
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+}
+
+/* "You are here": the current place followed by GPS. */
+.map-here {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 3px solid #fff;
+  background: var(--blue);
+  box-shadow: 0 0 0 0.5rem color-mix(in srgb, var(--blue) 30%, transparent);
+}
+
+/* The current place chosen by hand: a teardrop. */
+.map-place {
+  width: 1.25rem;
+  height: 1.75rem;
+  border-radius: 0;
+  background: none;
+}
+
+.map-place::before {
+  content: '';
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--bg);
+  border-radius: 50% 50% 0 50%;
+  background: var(--fg);
+  transform: rotate(45deg);
+}
+
+button.map-here,
+button.map-place {
+  cursor: pointer;
+}
+
+.map-selected {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 3px solid var(--acc);
+  background: radial-gradient(circle, var(--acc) 0 3px, transparent 4px);
+  pointer-events: none;
+}
+
+.map-favorite {
+  width: 1.5rem;
+  height: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  cursor: pointer;
+}
+
+.map-pin-dot {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid var(--bg);
+  border-radius: var(--r-pill);
+}
+
+.map-pin-label {
+  position: absolute;
+  left: calc(100% + 1px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--r-media);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  color: var(--fg);
+  font-family: var(--font-ui);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.map-pin-name {
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.map-pin-detail {
+  color: var(--mut);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+}
+
+/* Offline map download: a pill above the attribution, filled as far as the download. */
+.map-download {
+  position: absolute;
+  left: var(--page-pad);
+  bottom: 2.75rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: var(--control-h);
+  padding: 0 var(--card-pad);
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  background: var(--surf);
+  color: var(--fg);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
+  font-size: 0.875rem;
+}
+
+.map-download-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: color-mix(in srgb, var(--acc) 30%, transparent);
+}
+
+.map-download-text {
+  position: relative;
+}
+
+/* Attribution, in the theme colours. */
+.map-canvas .maplibregl-ctrl.maplibregl-ctrl-attrib {
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  color: var(--mut);
+  font: 0.625rem / 1.4 var(--font-ui);
+}
+
+.map-canvas .maplibregl-ctrl.maplibregl-ctrl-attrib a {
+  color: var(--mut);
+}
+
+/* Cards over the map. */
+.map-side {
+  position: absolute;
+  inset: auto var(--page-pad) 1.5rem;
+  max-height: calc(100% - 1.5rem - var(--page-pad));
+  overflow-y: auto;
+  border-radius: var(--r-card);
+}
+
+.map-side .map-favorites {
+  display: none;
+}
+
+.map-card {
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.2);
+}
+
+.map-card > * + * {
+  margin-top: var(--gap-s);
+}
+
+.map-card p {
+  margin-bottom: 0;
+}
+
+.map-point-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--gap-s);
+}
+
+.map-point-head p {
+  margin: 0;
+}
+
+/* The name of the point is the title of the card, larger than the labels. */
+.card h2.map-point-name {
+  margin: 0;
+  color: var(--fg);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.map-close {
+  flex: none;
+  margin: calc(-1 * var(--gap-s)) calc(-1 * var(--gap-s)) 0 0;
+}
+
+.map-point-sun {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 var(--gap-s);
+  font-size: 0.875rem;
+}
+
+.map-point-sun .map-mono {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.map-phase {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 600;
+}
+
+.map-dot {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: var(--r-pill);
+}
+
+.map-cells {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(min-content, 1fr));
+  gap: var(--gap-s);
+}
+
+.map-cell {
+  min-width: 0;
+  padding: var(--gap-s);
+  border-radius: var(--r-media);
+  background: var(--bg);
+}
+
+.map-cell-value {
+  font-family: var(--font-mono);
+  font-size: clamp(0.9375rem, 4.6vw, 1.125rem);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.map-cell-sub {
+  color: var(--mut);
+  font-size: 0.6875rem;
+  line-height: 1.3;
+}
+
+.map-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-s);
+}
+
+.map-actions .btn {
+  flex: 1 1 auto;
+  padding: 0 var(--gap);
+}
+
+/* The star of the favorites is solid. */
+.map-actions .btn svg {
+  fill: currentColor;
+}
+
+/* Crosshair mode. */
+.map-back {
+  padding-left: var(--gap-s);
+}
+
+.btn.map-back svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.map-sight {
+  position: absolute;
+  top: calc(50% - 2rem);
+  left: calc(50% - 2rem);
+  width: 4rem;
+  height: 4rem;
+  color: var(--acc);
+  pointer-events: none;
+}
+
+.map-sight svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.map-sight .map-sight-dot {
+  fill: currentColor;
+}
+
+.map-pick {
+  position: absolute;
+  inset: auto var(--page-pad) 1.5rem;
+  z-index: 1;
+  max-width: 24rem;
+  margin-inline: auto;
+}
+
+.map-pick .search-input {
+  background: var(--bg);
+}
+
+.map-message {
+  position: absolute;
+  inset: auto var(--page-pad) 1.5rem;
+  z-index: 1;
+  background: var(--surf);
+}
+
+@media (min-width: 48rem) {
+  .map-side {
+    position: static;
+    flex: none;
+    width: clamp(18rem, 40%, 22.5rem);
+    max-height: none;
+    padding: calc(env(safe-area-inset-top) + var(--page-pad)) calc(env(safe-area-inset-right) + var(--page-pad))
+      var(--page-pad) var(--page-pad);
+    border-inline-start: 1px solid var(--line);
+    border-radius: 0;
+  }
+
+  .map-side .map-favorites {
+    display: block;
+  }
+
+  .map-side .map-card {
+    box-shadow: none;
+  }
+}
+
+.map-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.map-rows li + li {
+  border-top: 1px solid var(--line);
+}
+
+.map-row {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-s);
+  width: 100%;
+  min-height: var(--control-h);
+  padding: var(--row-pad) 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.map-row-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.map-row-detail {
+  color: var(--mut);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}

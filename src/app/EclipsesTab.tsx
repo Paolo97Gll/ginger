@@ -6,6 +6,7 @@ import { findEntry, getCatalog } from '../eclipses/catalog';
 import { EclipseDetail } from '../eclipses/EclipseDetail';
 import { EclipseList } from '../eclipses/EclipseList';
 import { useT } from '../i18n';
+import { eclipsePoint } from '../map/request';
 import { useLocationState } from './location';
 import { goBackTo, type Route } from './nav';
 import type { Location } from './types';
@@ -19,8 +20,11 @@ const EclipseLive = lazy(() => import('../eclipses/EclipseLive'));
  */
 export default function EclipsesTab(props: { route: Route }) {
   const t = useT();
-  const { location, gps } = useLocationState();
-  const { eclipse, live } = props.route;
+  const { location: current, gps } = useLocationState();
+  const { eclipse, live, point } = props.route;
+  // The detail of a point tapped on the map is for that point, without touching the current place.
+  const tapped = point ? eclipsePoint() : null;
+  const location = tapped ?? current;
   if (!location) return <Welcome status={gps} />;
 
   if (live && eclipse) {
@@ -35,7 +39,12 @@ export default function EclipsesTab(props: { route: Route }) {
       <EclipseList location={location} selected={eclipse} />
       <div class="eclipse-pane">
         {eclipse ? (
-          <EclipseDetail key={eclipse} id={eclipse} location={location} />
+          <EclipseDetail
+            key={`${eclipse}|${location.latitude},${location.longitude}`}
+            id={eclipse}
+            location={location}
+            point={tapped !== null}
+          />
         ) : (
           <p class="muted eclipse-pane-empty">{t('eclipse.select')}</p>
         )}

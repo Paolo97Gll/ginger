@@ -78,6 +78,13 @@ describe('Places tab', () => {
     expect(host.textContent).toContain('No favorites yet');
   });
 
+  it('shows the current place under the title, as Today does', () => {
+    act(() => setLocation({ gps: 'active', location: locationOf(milan) }));
+    expect(host.querySelector('.title + .place-detail').textContent).toBe('Milan');
+    act(() => setLocation({ gps: 'active', location: null }));
+    expect(host.querySelector('.place-detail')).toBeNull();
+  });
+
   it('previews a search result, adds it to the favorites, then removes it', async () => {
     const search = host.querySelector('input[type=search]') as HTMLInputElement;
     await type(search, 'mil');

@@ -10,6 +10,7 @@ import { TodayTab } from './TodayTab';
 
 // Heavy or secondary tabs are split into their own chunks.
 const EclipsesTab = lazy(() => import('./EclipsesTab'));
+const EclipseMap = lazy(() => import('./EclipseMap'));
 const MapTab = lazy(() => import('./MapTab'));
 const CreditsScreen = lazy(() => import('./CreditsScreen'));
 const PlacesTab = lazy(() => import('./PlacesTab'));
@@ -36,7 +37,11 @@ export function App() {
           ) : route.tab === 'eclipses' ? (
             <EclipsesTab route={route} />
           ) : route.tab === 'map' ? (
-            <MapTab />
+            route.eclipse ? (
+              <EclipseMap key={route.eclipse} id={route.eclipse} />
+            ) : (
+              <MapTab />
+            )
           ) : route.tab === 'places' ? (
             <PlacesTab />
           ) : route.tab === 'settings' ? (

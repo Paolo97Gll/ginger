@@ -10,12 +10,13 @@ import { useLanguage, useT } from '../i18n';
 import { SolarWheel } from '../wheel/SolarWheel';
 import { useInstant } from './clock';
 import { useMagneticDeclination } from './declination';
+import { explorationStore, useExploration } from './exploration';
 import { useLocationState } from './location';
 import { type DetailId, goBack, navigate } from './nav';
 import { useOfflineReady } from './offline';
 import { useSettings } from './settings';
 import { CurrentCells, LightLeftCell, MagicCard, SolarTimeCell, SunCells, type View } from './Tiles';
-import { type Exploration, explorationInstant, sameDate, secondOfDayOf } from './today';
+import { type Exploration, explorationInstant, secondOfDayOf } from './today';
 import type { Location, WheelOptions } from './types';
 import { Welcome } from './Welcome';
 
@@ -88,8 +89,7 @@ function TodayContent(props: { location: Location; detail?: DetailId }) {
   const offlineReady = useOfflineReady();
   const { location } = props;
   const zone = location.timezone;
-  // null follows the clock (the date rolls over at midnight by itself); otherwise a day and time being explored.
-  const [exploration, setExploration] = useState<Exploration | null>(null);
+  const exploration = useExploration();
   const frozen = exploration ? explorationInstant(exploration, zone) : undefined;
   // The wheel centre counts down to the next light change by the second; otherwise a slow tick is enough.
   const vnow = useInstant(frozen, settings.hub === 'transition' ? 1000 : 10_000);
@@ -114,16 +114,14 @@ function TodayContent(props: { location: Location; detail?: DetailId }) {
   // Day and time the controls start from: the exploration, or the live moment when not exploring yet.
   const base = (): Exploration =>
     exploration ?? { date: today, secondOfDay: secondOfDayOf(Date.now(), zone), timeTouched: false };
-  // Going back to today with the time never touched is going back to following the clock.
-  const explore = (next: Exploration) =>
-    setExploration(!next.timeTouched && sameDate(next.date, localDateOf(Date.now(), zone)) ? null : next);
+  const explore = (next: Exploration) => explorationStore.explore(next, zone);
   const goTo = (target: LocalDate) => {
     if (target.year >= MIN_YEAR && target.year <= MAX_YEAR) explore({ ...base(), date: target });
   };
   const move = useCallback((days: number) => goTo(addDays(date, days)), [date, zone, exploration]);
   const setTime = (timeMs: number) =>
     explore({ ...base(), secondOfDay: secondOfDayOf(timeMs, zone), timeTouched: true });
-  const leave = () => setExploration(null);
+  const leave = () => explorationStore.leave();
 
   // The native date input: a cleared or out-of-range value is ignored.
   const pick = (event: Event) => {

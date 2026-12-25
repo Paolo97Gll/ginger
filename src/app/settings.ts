@@ -30,6 +30,9 @@ export class SettingsStore extends Store<Settings> {
       if (typeof stored.eclipseSound === 'boolean') settings.eclipseSound = stored.eclipseSound;
       if (stored.north === 'true' || stored.north === 'magnetic') settings.north = stored.north;
       if (['position', 'shadow', 'transition', 'none'].includes(stored.hub)) settings.hub = stored.hub;
+      if (stored.mapProjection === 'globe' || stored.mapProjection === 'mercator') {
+        settings.mapProjection = stored.mapProjection;
+      }
       if (stored.language === 'en' || stored.language === 'it') settings.language = stored.language;
       return settings;
     } catch {

@@ -4,7 +4,7 @@ import { dailyEvents, solarYear, sunPosition } from '../../src/engine';
 
 /** Generous ceilings (about 20 times the measured timings) so that the suite is not flaky on slow CI machines. */
 describe('performance', () => {
-  const place = { latitude: 45.8206, longitude: 8.8251, elevation: 382 };
+  const place = { latitude: 41.9028, longitude: 12.4964, elevation: 21 };
 
   it('computes a full year in well under a second', () => {
     const start = performance.now();

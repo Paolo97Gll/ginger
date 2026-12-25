@@ -11,8 +11,7 @@ COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY docker/security-headers.conf /etc/nginx/security-headers.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 # The base image runs as uid 101: hand the paths nginx writes to over to 1000:1000.
-RUN mkdir -p /data/tiles \
-    && chown -R 1000:1000 /usr/share/nginx/html /var/cache/nginx /etc/nginx/conf.d /data
+RUN chown -R 1000:1000 /usr/share/nginx/html /var/cache/nginx /etc/nginx/conf.d
 USER 1000:1000
 EXPOSE 8080
 HEALTHCHECK --interval=1m --timeout=5s --start-period=5s --retries=3 \

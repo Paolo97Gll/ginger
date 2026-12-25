@@ -13,6 +13,7 @@ Offline-first PWA for solar calculations and outdoor photography. All astronomic
     - [Year](#year)
     - [Places](#places)
     - [Eclipses](#eclipses)
+    - [Map](#map)
     - [Offline data](#offline-data)
     - [Credits](#credits)
 
@@ -47,7 +48,7 @@ Docker (the image is always built locally, nothing is pulled from a registry bes
 docker compose up -d --build
 ```
 
-The app is then available at <http://127.0.0.1:8080>. The map archive, when present, is read from `data/tiles/` (mounted read-only and served under `/tiles/`).
+The app is then available at <http://127.0.0.1:8080>.
 
 ## Details
 
@@ -55,7 +56,16 @@ Other useful commands: `pnpm build`, `pnpm preview`, `pnpm test`, `pnpm lint`, `
 
 The layout is responsive: a bottom tab bar on phones, a side rail from 48 rem (tablets) and a sidebar with two-column screens from 64 to 72 rem (desktop). On Today, the arrow keys change the day and T goes back to now.
 
-The extraction of the PMTiles map archive will be documented in a later step.
+#### Offline map
+
+The world map used without network (zoom 0 to 6, about 45 MiB) is not in git. Prepare it before building:
+
+```sh
+brew install pmtiles   # or download a binary from the go-pmtiles releases
+pnpm map               # PMTILES=/path/to/pmtiles if it is not on PATH
+```
+
+It needs the official [go-pmtiles](https://github.com/protomaps/go-pmtiles/releases) CLI, on `PATH` or named by `PMTILES`. The script extracts the latest [Protomaps daily build](https://maps.protomaps.com/builds/) (`MAP_BUILD=YYYYMMDD` picks another; builds are kept for a few days), adds the main rivers from [Natural Earth](https://www.naturalearthdata.com/) and writes the files, in chunks of at most 20 MiB, to `public/map/`. `pnpm build`, the tests and the Docker build work without them (the app then has no offline map); `pnpm deploy` stops if they are missing.
 
 ### Today
 
@@ -93,9 +103,17 @@ All solar eclipses from 2000 to 2200 are computed on the device from the Besseli
 - **Sky preview**: the sky towards the Sun over a flat open horizon (no terrain yet) and a magnified view of Sun and Moon at the instant chosen with the contact buttons or a slider (the maximum by default), with the Sun's path from first to last contact. The optional PeakFinder link shows the real horizon: it opens only on tap, in a new tab, needs a network connection, and sends peakfinder.com the coordinates of the place (about 10 m precision), the Sun's direction and the time.
 - **Eclipse in progress**: a full-screen mode offered on the day of the eclipse, until 10 minutes after the last contact. It shows a large clock with seconds and the time zone of the place (and the device's, if different), the current phase, the countdown to the next contact, a progress bar, obscuration, magnitude, the Sun's altitude, the list of contacts (upcoming ones with the time left, passed ones as "ago") and the enlarged Sun and Moon with the Moon's track. The screen is kept on where the browser supports Screen Wake Lock (otherwise a note suggests lengthening the screen timeout). An optional sound cue plays a beep at each contact above the horizon and a short one 10 seconds before C2 and C3, only while the app is open: there are no background alarms.
 
+### Map
+
+The Map tab shows the Earth as a globe (or as a flat Mercator map, from the settings) with day, the three twilight bands and night, computed on the device for the time shared with Today (tap the time to move through the day). Favorites and the current place are marked on it; tapping a point or a favorite shows its light, sunrise, sunset and light left, and the crosshair adds a custom point.
+
+The map itself comes from [OpenFreeMap](https://openfreemap.org/) (no key): **viewing the map sends the viewed area to OpenFreeMap**, as with any online map. **Without a network**, or when the online tiles cannot be reached, the app draws the bundled world map instead: coasts, water, main rivers, woods, glaciers, parks, main roads, borders and names up to zoom 6 (enlarged beyond), without relief. The app downloads it once, in the background, from its own server as soon as it starts (about 45 MiB, also on mobile data), and asks the browser for persistent storage; the Map tab shows the progress. An interrupted download resumes from the chunks already stored, and a newer map is downloaded again. Until the download is complete, without a network only the globe, the night and the markers are shown.
+
+The relief shading uses elevation tiles from [Mapterhorn](https://mapterhorn.com/) (no key), online only: they are neither precached nor downloaded for offline use, and without them the map works without relief. **Viewing the map also sends the viewed area to Mapterhorn**, whose [privacy policy](https://mapterhorn.com/privacy-policy/) says it stores request data, including the IP address and the requested path, for up to 30 days. It is a free service with no stated availability guarantee.
+
 ### Offline data
 
-All data is bundled in the app and precached by the service worker, so city search, timezones and magnetic declination work without a network.
+Except for the [offline map](#map), which the app downloads separately, all data is bundled in the app and precached by the service worker, so city search, timezones and magnetic declination work without a network.
 
 - **Cities**: `src/data/cities/cities.bin` (about 34 000 cities with population of at least 15 000, with Italian names, elevation and IANA timezone), searched in a Web Worker. Regenerate with `node scripts/data/build-cities.mjs <cache-dir>` (needs `unzip`; downloads about 200 MB from GeoNames into a new, empty cache directory outside the repository).
 - **Timezones**: any coordinate on Earth through `@photostructure/tz-lookup`, a compact offline lookup built from timezone-boundary-builder; very close to a border it may return the neighbouring zone, so the timezone stored with a city is preferred for places from the dataset.
@@ -111,7 +129,10 @@ All data is bundled in the app and precached by the service worker, so city sear
 - Solar position from the truncated [VSOP87D](https://ftp.imcce.fr/pub/ephem/planets/vsop87/) series (P. Bretagnon and G. Francou, IMCCE / Paris Observatory; no licence stated, published freely by IMCCE)
 - Regression fixtures generated with [Skyfield](https://rhodesmill.org/skyfield/) (JPL DE440 ephemeris) and [Astral](https://github.com/sffjunkie/astral)
 - Eclipse Predictions by Fred Espenak (NASA's GSFC): Besselian elements provided by Jean Meeus, from the NASA/TP-2006-214141 catalog (<https://eclipse.gsfc.nasa.gov/SEcat5/beselm.html>), free use with acknowledgment. This data is not covered by the MIT license, see `src/data/eclipses/NOTICE.md`
-- [Protomaps](https://protomaps.com/) and [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL)
-- [Natural Earth](https://www.naturalearthdata.com/) (public domain)
+- [MapLibre GL JS](https://maplibre.org/) (BSD 3-Clause), which draws the map; its licence and those of the packages bundled with it are in `public/THIRD-PARTY-LICENSES.txt`
+- Online map from [OpenFreeMap](https://openfreemap.org/): © [OpenMapTiles](https://openmaptiles.org/), data from [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL)
+- Relief from [Mapterhorn](https://mapterhorn.com/attribution), built from open elevation data; each source has its own licence, listed on that page
+- Offline map from [Protomaps](https://protomaps.com/), an Open Database License produced work with data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL); read with [PMTiles](https://github.com/protomaps/PMTiles) (BSD 3-Clause)
+- Rivers of the offline map from [Natural Earth](https://www.naturalearthdata.com/) (public domain)
 - Fonts: [Manrope](https://fonts.google.com/specimen/Manrope) (Copyright The Manrope Project Authors) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (Copyright The JetBrains Mono Project Authors), SIL OFL 1.1; copyright notices and licence text in `public/THIRD-PARTY-LICENSES.txt`, shipped with the app
 - Ginger itself is released under the MIT license (see `LICENSE`).

@@ -48,7 +48,7 @@ describe('CreditsScreen', () => {
       expect(links[i].getAttribute('rel')).toBe('noopener noreferrer');
     });
     const licenses = links[credits.length];
-    expect(licenses.textContent).toBe('Full licence texts of the fonts');
+    expect(licenses.textContent).toBe('Full licence texts of fonts and map library');
     expect(licenses.getAttribute('href')).toBe('/THIRD-PARTY-LICENSES.txt');
     expect(licenses.getAttribute('target')).toBe('_blank');
     expect(licenses.getAttribute('rel')).toBe('noopener noreferrer');

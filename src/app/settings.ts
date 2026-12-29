@@ -1,4 +1,4 @@
-import { deviceStorage } from './storage';
+import { deviceStorage, trySave } from './storage';
 import { Store, useStore } from './store';
 import { defaultSettings, type Settings } from './types';
 
@@ -11,13 +11,17 @@ export class SettingsStore extends Store<Settings> {
   constructor(storage: Storage = deviceStorage()) {
     super(SettingsStore.#load(storage));
     this.#storage = storage;
+    // Another window changed the settings (or cleared the storage): reload them, so that the next save keeps them.
+    globalThis.addEventListener?.('storage', (event: StorageEvent) => {
+      if (event.key === STORAGE_KEY || event.key === null) this.set(SettingsStore.#load(storage));
+    });
   }
 
   /** Merges a partial change, persists and notifies. */
   update(change: Partial<Settings>): void {
     const next = { ...this.state, ...change };
     if (next.language === undefined) delete next.language;
-    this.#storage.setItem(STORAGE_KEY, JSON.stringify(next));
+    trySave(this.#storage, STORAGE_KEY, JSON.stringify(next));
     this.set(next);
   }
 

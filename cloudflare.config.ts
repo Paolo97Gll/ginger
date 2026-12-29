@@ -7,7 +7,8 @@ export default defineConfig({
     previewUrls: false,
     compatibilityDate: '2026-12-19',
     assets: {
-      notFoundHandling: 'single-page-application',
+      // The app routes by URL hash only. A fallback to index.html would be cached by browsers as the missing script.
+      notFoundHandling: 'none',
     },
   },
 });

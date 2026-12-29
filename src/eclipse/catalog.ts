@@ -7,6 +7,8 @@ import type { EclipseCircumstances } from './types';
 
 const DEG = Math.PI / 180;
 const MS_PER_HOUR = 3_600_000;
+/** The last local contact comes at most about 3.35 h after the reference time of a record. */
+const OVER_AFTER_MS = 4 * MS_PER_HOUR;
 /** Step of the pre-screen scan in hours; the penumbra moves at most about 0.75 Earth radii per hour relative to a place. */
 const PRESCREEN_STEP = 0.25;
 /** Margins of the pre-screen: distance in Earth radii and Sun elevation in degrees, each covering half a step. */
@@ -92,9 +94,9 @@ export class EclipseCatalog {
     return filter === 'all' ? this.#entries : this.#entries.filter((e) => matchesFilter(e.category, filter));
   }
 
-  /** Entries (in the optional filter) whose global eclipse is not over yet at `nowMs`: the maximum plus 3 hours. */
+  /** Entries (in the optional filter) whose global eclipse is not over yet at `nowMs`: the maximum plus 4 hours. */
   upcoming(nowMs: number, filter: EclipseFilter = 'all'): EclipseEntry[] {
-    return this.list(filter).filter((entry) => recordEpochMs(entry.record) + 3 * MS_PER_HOUR >= nowMs);
+    return this.list(filter).filter((entry) => recordEpochMs(entry.record) + OVER_AFTER_MS >= nowMs);
   }
 
   /** Full local circumstances of an eclipse for a place, cached for the last place. */
@@ -128,38 +130,18 @@ export class EclipseCatalog {
 
   /**
    * First eclipse (in the optional filter) visible from the place whose last contact is not before `nowMs`.
-   *
-   * @param visibleOnly when false the first eclipse of the filter ending after `nowMs` is returned, visible or not
    */
   next(
     place: { latitude: number; longitude: number; elevation?: number },
     nowMs: number,
     filter: EclipseFilter = 'all',
-    visibleOnly = true,
-  ): { entry: EclipseEntry; circumstances: EclipseCircumstances | null } | null {
+  ): { entry: EclipseEntry; circumstances: EclipseCircumstances } | null {
     for (const entry of this.list(filter)) {
-      // The whole eclipse is over some 8 hours after the reference time at the latest.
-      if (recordEpochMs(entry.record) + 8 * MS_PER_HOUR < nowMs) continue;
-      if (!visibleOnly) return { entry, circumstances: null };
+      if (recordEpochMs(entry.record) + OVER_AFTER_MS < nowMs) continue;
       if (!this.isVisible(entry.index, place)) continue;
       const circumstances = this.circumstances(entry.index, place);
       if (circumstances.c4.time >= nowMs) return { entry, circumstances };
     }
     return null;
   }
-}
-
-let defaultCatalog: EclipseCatalog | undefined;
-
-/** Next eclipse visible from a place (partial or better, Sun above the horizon at some time) from now on. */
-export function nextEclipseFor(
-  place: { latitude: number; longitude: number; elevation?: number },
-  nowMs: number,
-  filter: EclipseFilter = 'all',
-): { entry: EclipseEntry; circumstances: EclipseCircumstances } | null {
-  defaultCatalog ??= new EclipseCatalog();
-  return defaultCatalog.next(place, nowMs, filter) as {
-    entry: EclipseEntry;
-    circumstances: EclipseCircumstances;
-  } | null;
 }

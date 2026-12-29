@@ -1,16 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 
 import { useNow } from '../app/clock';
 import { navigate } from '../app/nav';
 import type { Location } from '../app/types';
 import { Segmented, Toggle } from '../components/Controls';
 import { icons } from '../components/Icons';
-import { type EclipseCircumstances, type EclipseEntry, type EclipseFilter } from '../eclipse';
+import { type EclipseCircumstances, type EclipseEntry, type EclipseFilter, visibleMaximum } from '../eclipse';
+import { daysBetween, localDateOf } from '../engine';
 import { EM_DASH, formatPlaceLine } from '../format';
 import { useLanguage, useT } from '../i18n';
 import type { TranslationKey } from '../i18n/en';
 import { eclipseId, getCatalog } from './catalog';
-import { farYears, formatDuration, formatEclipseDate, formatObscuration } from './format';
+import { farYears, formatDuration, formatEclipseDate, formatSeenObscuration } from './format';
 
 const TYPES: { value: EclipseFilter; label: TranslationKey }[] = [
   { value: 'all', label: 'eclipse.filter.all' },
@@ -23,25 +24,35 @@ const TYPES: { value: EclipseFilter; label: TranslationKey }[] = [
 export interface EclipseRow {
   entry: EclipseEntry;
   circumstances: EclipseCircumstances | null;
+  /** True for an eclipse already over: for the place when it sees it, otherwise for the whole Earth. */
+  past: boolean;
 }
 
-const DAY_MS = 86_400_000;
-
 /**
- * Rows of the list: the eclipses not over yet at `now`. With `visibleHere` off the type is the catalog one (a hybrid
+ * Rows of the list: the eclipses not over yet at `now`, preceded by the past ones with `showPast`. With `visibleHere` off the type is the catalog one (a hybrid
  * eclipse counts as total and as annular); with it on only the eclipses seen from the place, and the type is what the
  * place sees. Visibility comes from the catalog (cheap pre-screen, local circumstances only for the eclipses that pass
  * it, cached), so even the 463 rows cost a few milliseconds.
  */
-export function buildRows(type: EclipseFilter, visibleHere: boolean, place: Location, now: number): EclipseRow[] {
+export function buildRows(
+  type: EclipseFilter,
+  visibleHere: boolean,
+  place: Location,
+  now: number,
+  showPast = false,
+): EclipseRow[] {
   const catalog = getCatalog();
   const rows: EclipseRow[] = [];
-  for (const entry of catalog.upcoming(now, visibleHere ? 'all' : type)) {
+  const filter = visibleHere ? 'all' : type;
+  const firstUpcoming = catalog.upcoming(now)[0]?.index ?? Infinity;
+  for (const entry of showPast ? catalog.list(filter) : catalog.upcoming(now, filter)) {
     const visible = catalog.isVisible(entry.index, place);
     if (visibleHere && !visible) continue;
     const circumstances = visible ? catalog.circumstances(entry.index, place) : null;
-    if (visibleHere && type !== 'all' && circumstances.kind !== type) continue;
-    rows.push({ entry, circumstances });
+    if (visibleHere && type !== 'all' && visibleMaximum(circumstances).kind !== type) continue;
+    const past = entry.index < firstUpcoming || (visible && circumstances.c4.time < now);
+    if (past && !showPast) continue;
+    rows.push({ entry, circumstances, past });
   }
   return rows;
 }
@@ -53,13 +64,6 @@ const SHORT_KEYS: Record<string, TranslationKey> = {
   partial: 'eclipse.short.partial',
 };
 
-/** Whole days from the local date of `now` to the date of the eclipse (negative when past). */
-function daysAway(row: EclipseRow, now: number, timeZone: string): number {
-  const { year, month, day } = row.entry.record;
-  const local = new Date(now).toLocaleDateString('en-CA', { timeZone });
-  return Math.round((Date.UTC(year, month - 1, day) - Date.parse(`${local}T00:00:00Z`)) / DAY_MS);
-}
-
 function EclipseRowItem(props: { row: EclipseRow; now: number; timeZone: string; next: boolean; selected: boolean }) {
   const t = useT();
   const language = useLanguage();
@@ -67,27 +71,40 @@ function EclipseRowItem(props: { row: EclipseRow; now: number; timeZone: string;
   const { entry, circumstances } = row;
   const { record, category } = entry;
   const id = eclipseId(record);
-  const days = daysAway(row, now, props.timeZone);
+  // The date the place lives it, as in the detail and the tile; the catalog one when it is not seen there.
+  const date = circumstances ? localDateOf(circumstances.max.time, props.timeZone) : record;
+  // Negative when past.
+  const days = daysBetween(localDateOf(now, props.timeZone), date);
   const years = farYears(days);
 
   let seen = t('eclipse.notVisible');
   if (circumstances) {
-    const kind = t(`eclipse.kind.${circumstances.kind}` as TranslationKey);
+    const maximum = visibleMaximum(circumstances);
+    const kind = t(`eclipse.kind.${maximum.kind}` as TranslationKey);
     const detail =
-      circumstances.kind === 'partial'
-        ? formatObscuration(circumstances.obscuration, language)
+      maximum.kind === 'partial'
+        ? formatSeenObscuration(maximum, language, t)
         : formatDuration(circumstances.centralDuration);
     seen = `${t('eclipse.visibleAs').replace('{kind}', kind)} · ${detail}`;
   }
-  const away = !circumstances
-    ? EM_DASH
-    : days === 0
-      ? t('eclipse.today')
-      : days > 0
-        ? years !== null
-          ? t('eclipse.inYears').replace('{n}', String(years))
-          : t('eclipse.inDays').replace('{n}', String(days))
-        : '';
+  const ago =
+    years !== null
+      ? t('eclipse.listYearsAgo').replace('{n}', String(years))
+      : days === -1
+        ? t('eclipse.dayAgo')
+        : t('eclipse.daysAgo').replace('{n}', String(-days));
+  const away =
+    row.past && days < 0
+      ? ago
+      : !circumstances
+        ? EM_DASH
+        : days === 0
+          ? t('eclipse.today')
+          : days > 0
+            ? years !== null
+              ? t('eclipse.inYears').replace('{n}', String(years))
+              : t('eclipse.inDays').replace('{n}', String(days))
+            : '';
 
   return (
     <li class="eclipse-item" data-next={props.next ? '' : undefined}>
@@ -100,9 +117,9 @@ function EclipseRowItem(props: { row: EclipseRow; now: number; timeZone: string;
         <span class="eclipse-row-main">
           <span class="eclipse-row-date">
             {/* Three spellings, one shown: the row width (CSS container query) decides how much of the names fits. */}
-            <span class="date-long">{formatEclipseDate(record, language, { weekday: 'long', month: 'long' })}</span>
-            <span class="date-medium">{formatEclipseDate(record, language, { weekday: 'short', month: 'long' })}</span>
-            <span class="date-short">{formatEclipseDate(record, language)}</span>
+            <span class="date-long">{formatEclipseDate(date, language, { weekday: 'long', month: 'long' })}</span>
+            <span class="date-medium">{formatEclipseDate(date, language, { weekday: 'short', month: 'long' })}</span>
+            <span class="date-short">{formatEclipseDate(date, language)}</span>
             {props.next && <span class="tag tag-next">{t('eclipse.next')}</span>}
           </span>
           <span class="eclipse-row-sub">
@@ -118,30 +135,39 @@ function EclipseRowItem(props: { row: EclipseRow; now: number; timeZone: string;
   );
 }
 
-/** Upcoming eclipses for the shared place: its name, type and visibility filters, rows from the next eclipse. */
+/** Eclipses for the shared place: its name, type, visibility and past filters, opened on the next eclipse. */
 export function EclipseList(props: { location: Location; selected?: string }) {
   const t = useT();
   const language = useLanguage();
   const { location } = props;
-  // Rows only show days and hide an eclipse hours after its maximum, so an hourly tick is plenty.
-  const now = useNow(3_600_000);
+  // By the minute, as the Today tile: an eclipse leaves the list at its last local contact.
+  const now = useNow(60_000);
   const [type, setType] = useState<EclipseFilter>('all');
   const [visibleHere, setVisibleHere] = useState(false);
+  const [showPast, setShowPast] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
   const { latitude, longitude, elevation } = location;
 
   const rows = useMemo(
-    () => buildRows(type, visibleHere, location, now),
-    [type, visibleHere, latitude, longitude, elevation, now],
+    () => buildRows(type, visibleHere, location, now, showPast),
+    [type, visibleHere, showPast, latitude, longitude, elevation, now],
   );
 
-  // Back to the first (next) eclipse whenever the filters or the place change.
-  useEffect(() => {
-    if (scroller.current) scroller.current.scrollTop = 0;
-  }, [type, visibleHere, latitude, longitude, elevation]);
+  const next = rows.findIndex((row) => !row.past);
+
+  // Whenever the filters or the place change: back to the top, or to the next eclipse when past ones are above it.
+  // Only the list scrolls: scrollIntoView would also move the page.
+  useLayoutEffect(() => {
+    const box = scroller.current;
+    if (!box) return;
+    const items = box.querySelectorAll('.eclipse-item');
+    const target = showPast ? items[next < 0 ? items.length - 1 : next] : undefined;
+    if (target) box.scrollTop += target.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    else box.scrollTop = 0;
+  }, [type, visibleHere, showPast, latitude, longitude, elevation]);
 
   return (
-    <div class="eclipse-list">
+    <div class="eclipse-list" ref={scroller}>
       <header class="today-head">
         <div class="today-title">
           <h1 class="title">{t('tab.eclipses')}</h1>
@@ -158,26 +184,25 @@ export function EclipseList(props: { location: Location; selected?: string }) {
           onChange={setType}
         />
         <Toggle label={t('eclipse.filter.visible')} checked={visibleHere} onChange={setVisibleHere} />
+        <Toggle label={t('eclipse.filter.past')} checked={showPast} onChange={setShowPast} />
       </div>
 
-      <div class="eclipse-scroll" ref={scroller}>
-        {rows.length === 0 ? (
-          <p class="muted">{t('eclipse.empty')}</p>
-        ) : (
-          <ul class="eclipse-rows" aria-label={t('eclipse.listLabel')}>
-            {rows.map((row, i) => (
-              <EclipseRowItem
-                key={row.entry.index}
-                row={row}
-                now={now}
-                timeZone={location.timezone}
-                next={i === 0}
-                selected={props.selected === eclipseId(row.entry.record)}
-              />
-            ))}
-          </ul>
-        )}
-      </div>
+      {rows.length === 0 ? (
+        <p class="muted">{t('eclipse.empty')}</p>
+      ) : (
+        <ul class="eclipse-rows" aria-label={t('eclipse.listLabel')}>
+          {rows.map((row, i) => (
+            <EclipseRowItem
+              key={row.entry.index}
+              row={row}
+              now={now}
+              timeZone={location.timezone}
+              next={i === next}
+              selected={props.selected === eclipseId(row.entry.record)}
+            />
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

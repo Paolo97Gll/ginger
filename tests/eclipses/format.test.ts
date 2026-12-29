@@ -10,6 +10,7 @@ import {
   formatSpan,
 } from '../../src/eclipses/format';
 import { en } from '../../src/i18n/en';
+import { it as italian } from '../../src/i18n/it';
 
 const t = (key: keyof typeof en) => en[key];
 
@@ -21,10 +22,11 @@ describe('eclipse formatting', () => {
   });
 
   it('keeps countdown spans to two units', () => {
-    expect(formatSpan(3 * 86400 + 4 * 3600 + 5)).toBe('3 d 4 h');
-    expect(formatSpan(2 * 3600 + 13 * 60 + 40)).toBe('2 h 13 min');
-    expect(formatSpan(12 * 60 + 5)).toBe('12 min 05 s');
-    expect(formatSpan(9)).toBe('9 s');
+    expect(formatSpan(3 * 86400 + 4 * 3600 + 5, t)).toBe('3 d 4 h');
+    expect(formatSpan(2 * 3600 + 13 * 60 + 40, t)).toBe('2 h 13 min');
+    expect(formatSpan(12 * 60 + 5, t)).toBe('12 min 05 s');
+    expect(formatSpan(9, t)).toBe('9 s');
+    expect(formatSpan(3 * 86400 + 4 * 3600, (key) => italian[key])).toBe('3 g 4 h');
   });
 
   it('says in the future, ago in the past, now around zero', () => {
@@ -34,8 +36,8 @@ describe('eclipse formatting', () => {
     expect(formatContactDelta(20159 * 86400_000, t)).toBe('in 55 years');
     expect(formatContactDelta(-800 * 86400_000, t)).toBe('2 years ago');
     expect(formatContactDelta(400 * 86400_000, t)).toBe('in 400 d 0 h');
-    expect(farYears(729)).toBeNull();
-    expect(farYears(730)).toBe(1);
+    expect(farYears(730)).toBeNull();
+    expect(farYears(731)).toBe(2);
     expect(formatContactDelta(400, t)).toBe('now');
   });
 

@@ -13,13 +13,10 @@ import { eclipseGeoJson } from '../map/eclipseGeoJson';
 import { MapButtons, useLocate } from '../map/MapButtons';
 import { MapView } from '../map/MapView';
 import { openEclipsePoint, takeEclipseView } from '../map/request';
-import { placeAt } from './coordinates';
+import { usePointSelection } from '../map/usePointSelection';
 import { useLocationState } from './location';
 import { goBackTo } from './nav';
 import { useSettings } from './settings';
-import type { Location } from './types';
-
-const WIDE = '(min-width: 48rem)';
 
 /**
  * The map of one eclipse (`#map/eclipse/<date>`): its path and zones of obscuration on the map with the night of
@@ -38,29 +35,14 @@ export default function EclipseMap(props: { id: string }) {
   const side = useRef<HTMLElement>(null);
   const [view, setView] = useState<MapView | null>(null);
   const [broken, setBroken] = useState(false);
-  const [selected, setSelected] = useState<Location | null>(left?.selected ?? null);
   const { locate, noPosition, clearNoPosition } = useLocate(view);
-  // Only the answer to the latest tap counts.
-  const request = useRef(0);
-
-  const select = (place: Location | null) => {
-    request.current++;
-    clearNoPosition();
-    setSelected(place);
-  };
-
-  const selectPoint = async (longitude: number, latitude: number) => {
-    const token = ++request.current;
-    try {
-      const place = await placeAt({ latitude, longitude }, '');
-      if (token !== request.current) return;
-      clearNoPosition();
-      setSelected(place);
-    } catch {
-      // No time zone there: there is nothing to show.
-    }
-  };
-
+  const { selected, select, selectPoint } = usePointSelection({
+    view,
+    container,
+    side,
+    clearNoPosition,
+    initial: left?.selected,
+  });
   useEffect(() => {
     if (!path) return;
     let map: MapView;
@@ -100,13 +82,6 @@ export default function EclipseMap(props: { id: string }) {
       ...(selected ? [{ kind: 'selected' as const, longitude: selected.longitude, latitude: selected.latitude }] : []),
     ]);
   }, [view, location, selected, language]);
-
-  // On a narrow screen the card covers the bottom of the map: keep the selected point above it.
-  useEffect(() => {
-    const card = side.current?.querySelector<HTMLElement>('.map-point');
-    if (!view || !selected || !card || window.matchMedia(WIDE).matches) return;
-    view.reveal([selected.longitude, selected.latitude], container.current.clientHeight - card.offsetHeight);
-  }, [view, selected]);
 
   const close = () => goBackTo(`#eclipses/${props.id}`);
   if (!entry) {

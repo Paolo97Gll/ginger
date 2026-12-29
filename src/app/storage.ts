@@ -25,3 +25,13 @@ export function deviceStorage(): Storage {
     return new MemoryStorage() as unknown as Storage;
   }
 }
+
+/** Writes a value; false when the storage refuses it (device full), so that callers keep working in memory. */
+export function trySave(storage: Storage, key: string, value: string): boolean {
+  try {
+    storage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}

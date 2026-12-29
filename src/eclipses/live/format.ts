@@ -18,13 +18,3 @@ export function differentDeviceZone(timeMs: number, placeZone: string): string |
 export function formatDistance(template: string, distanceMs: number): string {
   return template.replace('{t}', formatCountdown(Math.abs(distanceMs)));
 }
-
-/** "37.4 %" for an obscuration fraction. */
-export function formatObscuration(fraction: number, language: Language): string {
-  return `${new Intl.NumberFormat(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(fraction * 100)} %`;
-}
-
-/** Magnitude with three decimals. */
-export function formatMagnitude(magnitude: number, language: Language): string {
-  return new Intl.NumberFormat(language, { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(magnitude);
-}

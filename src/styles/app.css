@@ -66,6 +66,14 @@ body {
   line-height: 1.4;
 }
 
+.gps-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-s);
+}
+
 /* The one description style: muted, small, same leading (also .setting-hint, .cell-sub and the other captions). */
 .muted {
   color: var(--mut);
@@ -253,6 +261,7 @@ body {
 
 .today > * + *,
 .settings > * + *,
+.settings-column > * + *,
 .detail > * + * {
   margin-top: var(--gap);
 }
@@ -260,6 +269,7 @@ body {
 /* Blocks are spaced by margin-top only: paragraphs must not add their own bottom margin on top of it. */
 .today > *,
 .settings > *,
+.settings-column > *,
 .detail > * {
   margin-bottom: 0;
 }
@@ -841,6 +851,10 @@ body {
   margin-top: 0;
 }
 
+.notice + .favorites {
+  margin-top: var(--gap-s);
+}
+
 .favorites li {
   display: flex;
   align-items: center;
@@ -889,6 +903,22 @@ body {
 
 .setting + .setting {
   border-top: 1px solid var(--line);
+}
+
+.memory-row {
+  flex-wrap: nowrap;
+}
+
+.memory-row .setting-text {
+  flex: 1;
+}
+
+.memory-row > span:last-child {
+  white-space: nowrap;
+}
+
+.memory-row .welcome-actions {
+  margin-top: var(--gap-s);
 }
 
 .setting-toggle {
@@ -1187,11 +1217,6 @@ body {
   .card .search-results {
     background: var(--bg);
   }
-
-  .search-results {
-    max-height: min(22rem, 45vh);
-    overflow-y: auto;
-  }
 }
 
 /* Wide tablets (iPad landscape) and desktop: dashboard in two columns. */
@@ -1270,12 +1295,11 @@ body {
     gap: var(--gap);
   }
 
-  .settings > *,
-  .settings > .card {
+  .settings > * {
     margin-top: 0;
   }
 
-  .settings > .title {
+  .settings > :not(.settings-column) {
     grid-column: 1 / -1;
   }
 }

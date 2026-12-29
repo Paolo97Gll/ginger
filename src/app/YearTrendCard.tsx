@@ -2,10 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 
 import { Section } from '../components/Controls';
 import type { LocalDate } from '../engine';
-import { formatDateLabel, formatTime } from '../format';
+import { azimuthFor, compassLabel, formatDateLabel, formatTime } from '../format';
 import { type Language, useLanguage, useT } from '../i18n';
 import type { TranslationKey } from '../i18n/en';
-import { compassLabel, displayAzimuth, formatDuration } from '../wheel/values';
+import { formatDuration } from '../wheel/values';
 import { Row } from '../wheel/WheelDetail';
 import { sunAt } from './today';
 import {
@@ -213,7 +213,7 @@ export function YearTrendCard(props: {
     [trend, props.location],
   );
   const shownAzimuth = (azimuth: number | null) =>
-    azimuth === null ? null : displayAzimuth(azimuth, props.north, props.declination);
+    azimuth === null ? null : azimuthFor(azimuth, props.north === 'magnetic' ? props.declination : undefined);
   const directions = useMemo(
     () => [
       {
@@ -278,8 +278,8 @@ export function YearTrendCard(props: {
   const north = t(props.declination === undefined ? 'north.true' : 'north.magnetic');
   const direction = (azimuth: number | null) => {
     if (azimuth === null) return undefined;
-    const shown = displayAzimuth(azimuth, props.north, props.declination);
-    return `${t('wheel.azimuth')} ${Math.round(shown) % 360}\u00b0 ${compassLabel(shown, t('wheel.compass'))}`;
+    const shown = azimuthFor(azimuth, props.north === 'magnetic' ? props.declination : undefined);
+    return `${t('wheel.azimuth')} ${Math.round(shown) % 360}\u00b0 ${compassLabel(shown, language)}`;
   };
 
   return (

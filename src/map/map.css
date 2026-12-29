@@ -484,11 +484,31 @@ button.map-place {
   background: var(--surf);
 }
 
+.map-failed {
+  bottom: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-s);
+}
+
+/* A message about the position takes the place of the banner. */
+.map-failed:has(~ .map-message) {
+  display: none;
+}
+
+.map-failed span {
+  flex: 1;
+}
+
+.map-failed .btn-secondary {
+  background: var(--bg);
+}
+
 @media (min-width: 48rem) {
   .map-side {
     position: static;
     flex: none;
-    width: clamp(18rem, 40%, 22.5rem);
+    width: clamp(20rem, 40%, 22.5rem);
     max-height: none;
     padding: calc(env(safe-area-inset-top) + var(--page-pad)) calc(env(safe-area-inset-right) + var(--page-pad))
       var(--page-pad) var(--page-pad);

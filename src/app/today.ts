@@ -4,6 +4,7 @@ import {
   DailyEventsCache,
   endOfLocalDate,
   type EventResult,
+  HORIZON_ELEVATION,
   type LocalDate,
   localToInstant,
   type MagicLightWindow,
@@ -89,9 +90,6 @@ export type LightLeft =
   /** No civil dawn within the countdown range (polar night). */
   | { kind: 'polarNight'; until: number | null };
 
-/** Elevation above which the Sun counts as "up" for the midnight-sun case (the standard sunrise threshold). */
-const SUN_UP_ELEVATION = -0.833;
-
 /** Derives the Light left state for an instant (`elevation` is the geometric elevation at `now`). */
 export function lightLeftAt(location: Location, now: number, options: SolarOptions): LightLeft {
   const elevation = sunPosition(now, location).elevation;
@@ -106,7 +104,7 @@ export function lightLeftAt(location: Location, now: number, options: SolarOptio
   const target = found ? found.time : null;
   if (target !== null && target - now <= MAX_COUNTDOWN_MS) return { kind: dusk ? 'dusk' : 'dawn', target };
   if (!dusk) return { kind: 'polarNight', until: target };
-  return { kind: elevation >= SUN_UP_ELEVATION ? 'midnightSun' : 'whiteNight', until: target };
+  return { kind: elevation >= HORIZON_ELEVATION ? 'midnightSun' : 'whiteNight', until: target };
 }
 
 /** Instant until which a computed {@link LightLeft} stays valid (it is recomputed afterwards). */
@@ -133,7 +131,7 @@ export function magicLightOf(location: Location, date: LocalDate, options: Solar
     (window) => window.start >= start && window.start < end,
   );
   if (windows.length > 0) return { kind: 'windows', windows };
-  const up = eventsFor(location, date, options).noonElevation >= SUN_UP_ELEVATION;
+  const up = eventsFor(location, date, options).noonElevation >= HORIZON_ELEVATION;
   const next = nextMagicLight(location, zone, end - 1, { ...options, count: 1, cache: searchCache }).events[0];
   return { kind: up ? 'midnightSun' : 'polarNight', until: next?.start ?? null };
 }

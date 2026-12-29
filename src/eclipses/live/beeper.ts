@@ -13,6 +13,11 @@ const SOUNDS: Record<CueKind, { hz: number; seconds: number }> = {
 export class Beeper {
   #context: AudioContext | undefined;
 
+  /** True when a cue would be heard. */
+  get ready(): boolean {
+    return this.#context?.state === 'running';
+  }
+
   /** Creates (or resumes) the audio context; call it from a user gesture. Resolves false without Web Audio. */
   async unlock(): Promise<boolean> {
     try {
@@ -52,3 +57,6 @@ export class Beeper {
     this.#context = undefined;
   }
 }
+
+/** Shared with the detail screen: the tap that opens the live screen is what unlocks the audio on touch devices. */
+export const beeper = new Beeper();

@@ -1,15 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import {
-  cityById,
-  type CityIndex,
-  createCityIndex,
-  haversineKm,
-  nearestCity,
-  searchCities,
-} from '../../src/data/cities/cities';
+import { type CityIndex, createCityIndex, nearestCity, searchCities } from '../../src/data/cities/cities';
 import assetUri from '../../src/data/cities/cities.bin?inline';
 import { normalizeText } from '../../src/data/cities/normalize';
+import { haversineKm } from '../../src/engine/geo';
 
 let buffer: ArrayBuffer;
 let index: CityIndex;
@@ -48,8 +42,6 @@ describe('asset', () => {
     expect(milan.lon).toBeCloseTo(9.19, 1);
     expect(milan.elevation).toBeGreaterThan(50);
     expect(milan.admin1).toBe('Lombardy');
-    expect(cityById(index, milan.id)).toEqual(milan);
-    expect(cityById(index, -1)).toBeNull();
   });
 });
 

@@ -4,8 +4,9 @@ import type { ComponentChildren } from 'preact';
 import { useRef } from 'preact/hooks';
 
 import type { SolarWheelProps } from '../app/types';
-import { dayOffset, sunPosition } from '../engine';
-import { useT } from '../i18n';
+import { sunPosition } from '../engine';
+import { azimuthFor, compassLabel, formatCountdown, formatDayOffset, formatTime } from '../format';
+import { useLanguage, useT } from '../i18n';
 import { type TranslationKey } from '../i18n/en';
 import {
   angleOf,
@@ -23,17 +24,7 @@ import {
   wheelModel,
 } from './geometry';
 import { useLightState } from './useLightState';
-import {
-  compassLabel,
-  displayAzimuth,
-  fitFontSize,
-  formatClock,
-  formatCountdown,
-  formatDayOffset,
-  formatElevation,
-  formatShadow,
-  shadowRatio,
-} from './values';
+import { fitFontSize, formatElevation, formatShadow, shadowRatio } from './values';
 
 const HUB_WIDTH = 120;
 /** Narrower hub of the detail page: its value must stay well clear of the inner arcs. */
@@ -129,6 +120,7 @@ const SLIDER_STEPS: Record<string, number> = {
  */
 export function SolarWheel(props: SolarWheelProps) {
   const t = useT();
+  const language = useLanguage();
   const { location, date, now, options, centre } = props;
   const model = wheelModel(location, date, options);
   // A day view (with `centre`) has no instant: no marker and nothing computed for one.
@@ -144,7 +136,7 @@ export function SolarWheel(props: SolarWheelProps) {
   const aria = centre
     ? t('wheel.ariaDay').replace('{length}', centre.value)
     : t('wheel.aria')
-        .replace('{time}', formatClock(now, location.timezone))
+        .replace('{time}', formatTime(now, location.timezone))
         .replace('{elevation}', formatElevation(sun.apparentElevation));
   const style = props.size ? { width: props.size, height: props.size } : undefined;
 
@@ -176,7 +168,7 @@ export function SolarWheel(props: SolarWheelProps) {
       </>
     );
   } else if (options.hub === 'position') {
-    const azimuth = displayAzimuth(sun.azimuth, options.north, props.magneticDeclination);
+    const azimuth = azimuthFor(sun.azimuth, options.north === 'magnetic' ? props.magneticDeclination : undefined);
     // Without a declination (loading, or the model can't be trusted here) the azimuth is a true one: say so.
     const reference = t(props.magneticDeclination === undefined ? 'north.true' : 'north.magnetic');
     hub = (
@@ -188,7 +180,7 @@ export function SolarWheel(props: SolarWheelProps) {
           max={15}
           unitScale={SMALL_UNIT_SCALE}
           value={String(Math.round(azimuth) % 360)}
-          unit={`° ${compassLabel(azimuth, t('wheel.compass'))}${options.north === 'magnetic' ? ` · ${reference}` : ''}`}
+          unit={`° ${compassLabel(azimuth, language)}${options.north === 'magnetic' ? ` · ${reference}` : ''}`}
         />
       </>
     );
@@ -210,8 +202,8 @@ export function SolarWheel(props: SolarWheelProps) {
           y={194}
           max={15}
           unitScale={SMALL_UNIT_SCALE}
-          value={formatClock(next.time, location.timezone, true)}
-          unit={` ${formatDayOffset(dayOffset(next.time, date, location.timezone))}`.trimEnd()}
+          value={formatTime(next.time, location.timezone)}
+          unit={` ${formatDayOffset(next.time, date, location.timezone, t)}`.trimEnd()}
         />
       </>
     ) : (
@@ -281,7 +273,7 @@ export function SolarWheel(props: SolarWheelProps) {
             aria-valuemin={0}
             aria-valuemax={Math.round((model.endTime - model.startTime) / 60_000) - 1}
             aria-valuenow={Math.round((now - model.startTime) / 60_000)}
-            aria-valuetext={formatClock(now, location.timezone)}
+            aria-valuetext={formatTime(now, location.timezone)}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={() => (dragging.current = null)}

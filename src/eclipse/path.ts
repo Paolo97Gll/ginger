@@ -7,6 +7,7 @@
  * (ends of the path, eclipses with a single limit) the band stops at the horizon.
  */
 import type { EclipseRecord } from '../data/eclipses';
+import { EARTH_RADIUS_KM, goldenMinimum, haversineKm } from '../engine/geo';
 import { defaultDeltaT } from './circumstances';
 import { LocalGeometry, recordEpochMs, ROTATION_PER_SECOND } from './geometry';
 import type { CircumstancesOptions } from './types';
@@ -14,7 +15,6 @@ import type { CircumstancesOptions } from './types';
 const DEG = Math.PI / 180;
 const MS_PER_HOUR = 3_600_000;
 const E2 = 0.00669438; // WGS84 eccentricity squared
-const EARTH_RADIUS_KM = 6371.0088;
 /** Intervals of the central line, denser at the ends where the shadow moves fastest. */
 const LINE_STEPS = 180;
 /** Half width in hours of the search for the closest approach of the shadow to a point beside the line. */
@@ -85,31 +85,6 @@ function surfacePoint(record: EclipseRecord, t: number, dT: number): PathPoint {
   };
 }
 
-/** Minimum of a unimodal function by golden section. */
-function argmin(f: (t: number) => number, lo: number, hi: number, steps: number): number {
-  const golden = (Math.sqrt(5) - 1) / 2;
-  let c = hi - golden * (hi - lo);
-  let d = lo + golden * (hi - lo);
-  let fc = f(c);
-  let fd = f(d);
-  for (let i = 0; i < steps; i++) {
-    if (fc < fd) {
-      hi = d;
-      d = c;
-      fd = fc;
-      c = hi - golden * (hi - lo);
-      fc = f(c);
-    } else {
-      lo = c;
-      c = d;
-      fc = fd;
-      d = lo + golden * (hi - lo);
-      fd = f(d);
-    }
-  }
-  return (lo + hi) / 2;
-}
-
 /** The point at a distance and bearing (radians from north) along a great circle. */
 export function destination(from: GeoPoint, bearing: number, km: number): GeoPoint {
   const lat = from.latitude * DEG;
@@ -130,12 +105,8 @@ function bearingBetween(a: GeoPoint, b: GeoPoint): number {
 }
 
 /** Great-circle distance in km. */
-export function distanceKm(a: GeoPoint, b: GeoPoint): number {
-  const h =
-    Math.sin(((b.latitude - a.latitude) * DEG) / 2) ** 2 +
-    Math.cos(a.latitude * DEG) * Math.cos(b.latitude * DEG) * Math.sin(((b.longitude - a.longitude) * DEG) / 2) ** 2;
-  return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(h)));
-}
+export const distanceKm = (a: GeoPoint, b: GeoPoint): number =>
+  haversineKm(a.latitude, a.longitude, b.latitude, b.longitude);
 
 /** Distance in km of a point from a line of closely spaced points. */
 export function distanceToLineKm(point: GeoPoint, line: readonly GeoPoint[]): number {
@@ -161,7 +132,7 @@ function inBand(record: EclipseRecord, point: GeoPoint, t: number, dT: number): 
     geo.update(time);
     return geo.distance - Math.abs(geo.umbra);
   };
-  geo.update(argmin(gap, t - APPROACH_HOURS, t + APPROACH_HOURS, 24));
+  geo.update(goldenMinimum(gap, t - APPROACH_HOURS, t + APPROACH_HOURS, 24));
   const lat = point.latitude * DEG;
   const sunUp =
     Math.sin(lat) * Math.sin(geo.declination) + Math.cos(lat) * Math.cos(geo.declination) * Math.cos(geo.hourAngle) >=
@@ -198,7 +169,7 @@ export function unwrap<T extends GeoPoint>(line: T[], start = line[0]?.longitude
 /** The times between which the axis meets the Earth, null for partial and non-central eclipses. */
 function centralInterval(record: EclipseRecord, greatest: number): [number, number] | null {
   const miss = (t: number) => -axis(record, t).b2;
-  const best = argmin(miss, greatest - 0.5, greatest + 0.5, 50);
+  const best = goldenMinimum(miss, greatest - 0.5, greatest + 0.5, 50);
   if (miss(best) >= 0) return null;
   const end = (outside: number) => {
     let inside = best;

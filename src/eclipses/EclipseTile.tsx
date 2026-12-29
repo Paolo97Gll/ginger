@@ -6,13 +6,19 @@ import type { Location } from '../app/types';
 import { useDerived } from '../app/useDerived';
 import { icons } from '../components/Icons';
 import { Value } from '../components/Value';
-import { type EclipseCircumstances, eclipseStateAt } from '../eclipse';
+import { type EclipseCircumstances, eclipseStateAt, visibleMaximum } from '../eclipse';
 import { localDateOf } from '../engine';
 import { EM_DASH } from '../format';
 import { useLanguage, useT } from '../i18n';
 import type { TranslationKey } from '../i18n/en';
 import { eclipseId, getCatalog } from './catalog';
-import { formatContactDelta, formatDuration, formatEclipseDate, formatObscuration } from './format';
+import {
+  formatContactDelta,
+  formatDuration,
+  formatEclipseDate,
+  formatObscuration,
+  formatSeenObscuration,
+} from './format';
 
 const DAY_MS = 86_400_000;
 
@@ -40,8 +46,10 @@ function LiveObscuration(props: { circumstances: EclipseCircumstances; frozen?: 
   const t = useT();
   const language = useLanguage();
   const state = eclipseStateAt(props.circumstances, useInstant(props.frozen, 1000));
+  if (!state.sunUp) return <span class="cell-sub">{t('eclipse.sunDown')}</span>;
   return (
     <>
+      <span class="tag tag-live">{t('eclipse.inProgress')}</span>
       <Value value={formatObscuration(state.obscuration, language)} />
       <span class="cell-sub">{t('eclipse.obscuration')}</span>
     </>
@@ -68,10 +76,11 @@ export default function EclipseTile(props: { location: Location; instant?: numbe
 
   const circumstances = next?.circumstances;
   const inProgress = circumstances ? now >= circumstances.c1.time && now <= circumstances.c4.time : false;
-  const kindKey = circumstances ? (`eclipse.seen.${circumstances.kind}` as TranslationKey) : undefined;
+  const inSky = inProgress && eclipseStateAt(circumstances, now).sunUp;
+  const seen = circumstances ? visibleMaximum(circumstances) : undefined;
 
   return (
-    <div class={inProgress ? 'cell cell-span eclipse-card eclipse-card-live' : 'cell cell-span eclipse-card'}>
+    <div class={inSky ? 'cell cell-span eclipse-card eclipse-card-live' : 'cell cell-span eclipse-card'}>
       <button class="card-head" aria-label={t('eclipse.tile.open')} onClick={() => navigate('eclipses')}>
         <span class="cell-label">{t('eclipse.tile')}</span>
         <span class="chevron">{icons.next}</span>
@@ -84,18 +93,15 @@ export default function EclipseTile(props: { location: Location; instant?: numbe
               {formatEclipseDate(localDateOf(circumstances.max.time, location.timezone), language)}
             </span>
             <span class="cell-sub">
-              {t(kindKey)}
-              {circumstances.kind === 'partial'
-                ? ` · ${formatObscuration(circumstances.obscuration, language)}`
+              {t(`eclipse.seen.${seen.kind}` as TranslationKey)}
+              {seen.kind === 'partial'
+                ? ` · ${formatSeenObscuration(seen, language, t)}`
                 : ` · ${formatDuration(circumstances.centralDuration)}`}
             </span>
           </span>
           <span class="eclipse-tile-side">
             {inProgress ? (
-              <>
-                <span class="tag tag-live">{t('eclipse.inProgress')}</span>
-                <LiveObscuration circumstances={circumstances} frozen={props.instant} />
-              </>
+              <LiveObscuration circumstances={circumstances} frozen={props.instant} />
             ) : (
               <Countdown target={circumstances.c1.time} frozen={props.instant} />
             )}

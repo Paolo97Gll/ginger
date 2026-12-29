@@ -20,3 +20,12 @@ export const offlineStore = new OfflineStore();
 export function useOfflineReady(): boolean {
   return useStore(offlineStore);
 }
+
+/**
+ * Reloads the page for a service worker update, but not under a live eclipse screen (the reload would lose the
+ * unlocked audio): there it waits until the user leaves it.
+ */
+export function reloadWhenNotLive(reload: () => void = () => location.reload()): void {
+  if (location.hash.endsWith('/live')) addEventListener('hashchange', () => reloadWhenNotLive(reload), { once: true });
+  else reload();
+}

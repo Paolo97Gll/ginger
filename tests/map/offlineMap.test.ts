@@ -44,23 +44,50 @@ function serve(version: string, broken: string[] = []): string[] {
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  vi.useRealTimers();
+  localStorage.clear();
 });
 
 describe('OfflineMapStore', () => {
-  it('resumes an interrupted download from the finished chunks', async () => {
-    vi.useFakeTimers();
+  it('does not retry a failed download until asked, then resumes from the finished chunks', async () => {
     const storage = new MemoryStorage();
     const store = new OfflineMapStore(storage);
     serve('a', ['/map/w-a.part1']);
     await store.start();
-    expect(store.state).toMatchObject({ status: 'waiting', done: 4, total: 8, archive: null });
+    expect(store.state).toMatchObject({ status: 'idle', failure: 'new', archive: null });
+    store.dismissFailure();
 
     const requests = serve('a');
-    await store.sync();
+    const next = new OfflineMapStore(storage);
+    await next.start();
+    expect(requests).toEqual([]);
+    expect(next.state.failure).toBe('closed');
+
+    await next.sync(true);
     expect(requests).toEqual(['/map/manifest.json', '/map/w-a.part1', '/map/r-a.geojson']);
-    expect(store.state.status).toBe('ready');
-    expect(store.state.archive.tiles.size).toBe(6);
+    expect(next.state).toMatchObject({ status: 'ready', failure: null });
+    expect(next.state.archive.tiles.size).toBe(6);
+  });
+
+  it('flags a failed manifest check only when started by hand', async () => {
+    vi.stubGlobal('fetch', async () => new Response('', { status: 503 }));
+    const store = new OfflineMapStore(new MemoryStorage());
+    await store.start();
+    expect(store.state).toMatchObject({ status: 'idle', failure: null });
+    await store.sync(true);
+    expect(store.state.failure).toBe('new');
+  });
+
+  it('does not count errors while the page is being closed', async () => {
+    const store = new OfflineMapStore(new MemoryStorage());
+    serve('a');
+    const server = fetch;
+    vi.stubGlobal('fetch', async (path: string) => {
+      if (path.endsWith('manifest.json')) return server(path);
+      window.dispatchEvent(new Event('pagehide'));
+      throw new TypeError('aborted');
+    });
+    await store.start();
+    expect(store.state.failure).toBeNull();
   });
 
   it('uses the stored map without network and replaces it with a new version', async () => {
@@ -68,7 +95,6 @@ describe('OfflineMapStore', () => {
     serve('a');
     await new OfflineMapStore(storage).start();
 
-    vi.useFakeTimers();
     vi.stubGlobal('fetch', async () => Promise.reject(new TypeError('offline')));
     const offline = new OfflineMapStore(storage);
     await offline.start();

@@ -20,7 +20,7 @@ export async function searchOnline(
   fetcher: typeof fetch = (input, init) => fetch(input, init),
 ): Promise<OnlineResult[]> {
   const url = `${ENDPOINT}?name=${encodeURIComponent(query)}&count=8&language=${language}&format=json`;
-  const response = await fetcher(url);
+  const response = await fetcher(url, { signal: AbortSignal.timeout(10_000) });
   if (!response.ok) throw new Error(`Geocoding failed: ${response.status}`);
   const body: unknown = await response.json();
   const items: unknown = (body as { results?: unknown } | null)?.results;

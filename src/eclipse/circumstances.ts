@@ -1,5 +1,6 @@
 import type { EclipseRecord } from '../data/eclipses';
 import { decimalYear, deltaT as engineDeltaT, sunPosition } from '../engine';
+import { goldenMinimum } from '../engine/geo';
 import { checkPlace, elevationAt } from '../engine/sun';
 import { coverage, horizonThreshold, LocalGeometry, recordEpochMs } from './geometry';
 import type { CircumstancesOptions, Contact, ContactType, EclipseCircumstances, EclipseKind } from './types';
@@ -11,7 +12,6 @@ const EXTRAPOLATION = 1;
 /** Step of the scan for the maximum, in hours (the distance of the centres is smooth over much longer scales). */
 const SCAN_STEP = 0.1;
 const BISECTION_STEPS = 40;
-const GOLDEN = (Math.sqrt(5) - 1) / 2;
 /** Number of intervals of the Sun elevation scan between the first and the last contact. */
 const SUN_SCAN_INTERVALS = 8;
 
@@ -30,7 +30,7 @@ export function timingUncertaintySeconds(year: number): number {
 
 /** Default Delta T of a record: the solar engine's forecast at the date of the eclipse. */
 export function defaultDeltaT(record: EclipseRecord): number {
-  return engineDeltaT(decimalYear(recordEpochMs(record))).seconds;
+  return engineDeltaT(decimalYear(recordEpochMs(record)));
 }
 
 /** Root of `f` between `a` (f > 0) and `b` (f < 0) by bisection. */
@@ -41,32 +41,6 @@ function bisect(f: (t: number) => number, a: number, b: number, steps = BISECTIO
     const mid = (lo + hi) / 2;
     if (f(mid) > 0) lo = mid;
     else hi = mid;
-  }
-  return (lo + hi) / 2;
-}
-
-/** Minimum of a unimodal function in [a, b] by golden section search. */
-function minimize(f: (t: number) => number, a: number, b: number, steps = 50): number {
-  let lo = a;
-  let hi = b;
-  let c = hi - GOLDEN * (hi - lo);
-  let d = lo + GOLDEN * (hi - lo);
-  let fc = f(c);
-  let fd = f(d);
-  for (let i = 0; i < steps; i++) {
-    if (fc < fd) {
-      hi = d;
-      d = c;
-      fd = fc;
-      c = hi - GOLDEN * (hi - lo);
-      fc = f(c);
-    } else {
-      lo = c;
-      c = d;
-      fc = fd;
-      d = lo + GOLDEN * (hi - lo);
-      fd = f(d);
-    }
   }
   return (lo + hi) / 2;
 }
@@ -139,7 +113,7 @@ export function localCircumstances(
       best = i;
     }
   }
-  const tMax = minimize(distance, tmin + Math.max(0, best - 1) * step, tmin + Math.min(steps, best + 1) * step);
+  const tMax = goldenMinimum(distance, tmin + Math.max(0, best - 1) * step, tmin + Math.min(steps, best + 1) * step);
   geo.update(tMax);
   if (!(geo.distance < geo.penumbra)) return none();
   const maxCoverage = coverage(geo.distance, geo.penumbra, geo.umbra);
@@ -253,7 +227,7 @@ function scanHorizon(
   }
   if (!up && values[peak] > -0.3 && dt > 0) {
     // Narrow arc that may peak between two samples.
-    const top = minimize(
+    const top = goldenMinimum(
       (ms) => -elevation(ms),
       from + Math.max(0, peak - 1) * dt,
       from + Math.min(n, peak + 1) * dt,
@@ -282,13 +256,16 @@ export interface EclipseState {
   progress: number;
   /** Geometric elevation of the Sun's centre in degrees. */
   sunElevation: number;
+  /** True when the Sun is above the horizon of the place. */
+  sunUp: boolean;
   /** First future contact or maximum (equal or later than the instant). */
   next: { type: ContactType; time: number } | null;
   /** Last past contact or maximum, with the milliseconds elapsed since. */
   last: { type: ContactType; time: number; elapsed: number } | null;
 }
 
-const CONTACT_ORDER: ContactType[] = ['c1', 'c2', 'max', 'c3', 'c4'];
+/** The contacts in the order they happen. */
+export const CONTACT_ORDER: ContactType[] = ['c1', 'c2', 'max', 'c3', 'c4'];
 
 /**
  * State of the eclipse at `nowMs` for the place of `circumstances`. Allocation light and free of root finding, cheap
@@ -302,8 +279,9 @@ export function eclipseStateAt(circumstances: EclipseCircumstances, nowMs: numbe
     Math.cos(place.latitude * DEG),
     place.longitude,
   );
+  const sunUp = sunElevation > horizonThreshold(place.elevation);
   if (circumstances.kind === 'none' || !c1 || !c4) {
-    return { phase: 'none', magnitude: 0, obscuration: 0, progress: 0, sunElevation, next: null, last: null };
+    return { phase: 'none', magnitude: 0, obscuration: 0, progress: 0, sunElevation, sunUp, next: null, last: null };
   }
 
   let next: EclipseState['next'] = null;
@@ -341,5 +319,38 @@ export function eclipseStateAt(circumstances: EclipseCircumstances, nowMs: numbe
     ({ magnitude, obscuration } = coverage(geo.distance, geo.penumbra, geo.umbra));
   }
   const progress = Math.max(0, Math.min(1, (nowMs - c1.time) / (c4.time - c1.time)));
-  return { phase, magnitude, obscuration, progress, sunElevation, next, last };
+  return { phase, magnitude, obscuration, progress, sunElevation, sunUp, next, last };
+}
+
+/** What a place actually sees of an eclipse, with the Sun above the horizon. */
+export interface VisibleMaximum {
+  /** `total` or `annular` only when part of the central phase is above the horizon. */
+  kind: EclipseKind;
+  magnitude: number;
+  obscuration: number;
+  /** When the maximum is below the horizon, the instant the values refer to; null for the maximum itself. */
+  at: 'sunset' | 'sunrise' | null;
+}
+
+/**
+ * Greatest eclipse seen with the Sun up: the maximum, or else the values at sunset or sunrise (the larger of the two).
+ * An eclipse not visible at all keeps its geometric kind and maximum.
+ */
+export function visibleMaximum(circumstances: EclipseCircumstances): VisibleMaximum {
+  const { kind, visible, magnitude, obscuration, c2, c3, max, sunrise, sunset } = circumstances;
+  const hidden = visible && (kind === 'total' || kind === 'annular') && !c2.sunUp && !c3.sunUp;
+  let seen: VisibleMaximum = { kind: hidden ? 'partial' : kind, magnitude, obscuration, at: null };
+  if (!visible || max.sunUp) return seen;
+  let best = -1;
+  for (const [at, time] of [
+    ['sunset', sunset],
+    ['sunrise', sunrise],
+  ] as const) {
+    if (time === null) continue;
+    const state = eclipseStateAt(circumstances, time);
+    if (state.magnitude <= best) continue;
+    best = state.magnitude;
+    seen = { kind: seen.kind, magnitude: state.magnitude, obscuration: state.obscuration, at };
+  }
+  return seen;
 }

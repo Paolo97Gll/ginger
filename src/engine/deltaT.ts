@@ -1,14 +1,3 @@
-/** Result of {@link deltaT}. */
-export interface DeltaT {
-  /** TT - UT1 in seconds. */
-  seconds: number;
-  /** True when the value is an extrapolation (after 2100) and may be off by tens of seconds. */
-  uncertain: boolean;
-}
-
-/** Last year for which the Espenak-Meeus polynomial is considered a forecast rather than a guess. */
-const LAST_CERTAIN_YEAR = 2100;
-
 const MS_PER_DAY = 86_400_000;
 const UNIX_EPOCH_JD = 2_440_587.5;
 const J2000_JD = 2_451_545;
@@ -21,16 +10,11 @@ export function decimalYear(timeMs: number): number {
 /**
  * Delta T = TT - UT1, from the Espenak and Meeus polynomial expressions (NASA Eclipse Web Site), valid from -1999
  * to +3000. Between 1900 and 2005 it is an approximation of the observed values (a few tenths of a second);
- * after 2005 it is a forecast, flagged `uncertain` beyond 2100.
+ * after 2005 it is a forecast, which may be off by tens of seconds beyond 2100.
  *
- * @param year decimal year, for example 2026.25
+ * @param y decimal year, for example 2026.25
  */
-export function deltaT(year: number): DeltaT {
-  return { seconds: deltaTSeconds(year), uncertain: year > LAST_CERTAIN_YEAR };
-}
-
-/** Delta T in seconds; same polynomials as {@link deltaT} without the allocation. */
-export function deltaTSeconds(y: number): number {
+export function deltaT(y: number): number {
   let u: number;
   if (y < -500) {
     u = (y - 1820) / 100;

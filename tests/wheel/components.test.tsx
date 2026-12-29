@@ -5,6 +5,8 @@ import { render } from 'preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { defaultSettings, type Location } from '../../src/app/types';
+import { addDays, dailyEvents } from '../../src/engine';
+import { formatTime } from '../../src/format';
 import { I18nProvider } from '../../src/i18n';
 import { MIDNIGHT_GAP } from '../../src/wheel/geometry';
 import { SolarWheel } from '../../src/wheel/SolarWheel';
@@ -171,7 +173,7 @@ describe('WheelDetail', () => {
     expect(host.querySelector('[role=switch], [role=radio], [role=slider], input')).toBeNull();
     expect(host.textContent).not.toMatch(/Phase|Wheel centre|below horizon|above horizon/);
     // Chronological timeline of the phases, around the day.
-    const phases = [...host.querySelectorAll('.wd-list')[1].querySelectorAll('.wd-row')].map(
+    const phases = [...host.querySelectorAll('.wd-list')[2].querySelectorAll('.wd-row')].map(
       (row) => row.querySelector('.wd-label').firstElementChild.nextElementSibling.firstChild.textContent,
     );
     expect(phases.slice(0, 11)).toEqual([
@@ -263,5 +265,28 @@ describe('WheelDetail', () => {
     view('it', alert, { year: 2026, month: 12, day: 21 });
     expect(host.textContent).toContain('Notte polare');
     expect(host.textContent).not.toMatch(/The Sun|Polar|does not/);
+  });
+
+  it('writes the day offset with the translated unit', () => {
+    // Summer time pushes solar midnight past 01:00 of the next day.
+    view('it', milan);
+    expect(host.textContent).toContain('+1 g');
+    expect(host.textContent).not.toContain('+1 d');
+  });
+});
+
+describe('wheel detail times', () => {
+  it('shows the same sunrise minute as formatTime, without rounding up', () => {
+    const sunriseOf = (day: typeof date) => {
+      const { sunrise } = dailyEvents(milan, day, milan.timezone, { elevationCorrection: true }).events;
+      return sunrise.kind === 'time' ? sunrise.time : 0;
+    };
+    let day = date;
+    while (new Date(sunriseOf(day)).getUTCSeconds() < 30) day = addDays(day, 1);
+    mount('en', <WheelDetail location={milan} date={day} options={defaultSettings} onBack={() => undefined} />);
+    const row = [...host.querySelectorAll('.wd-row')].find(
+      (r) => r.querySelector('.wd-label')?.textContent === 'Sunrise',
+    );
+    expect(row?.querySelector('.wheel-mono')?.textContent).toBe(formatTime(sunriseOf(day), milan.timezone));
   });
 });

@@ -35,6 +35,29 @@ describe('SettingsStore', () => {
     });
   });
 
+  it('keeps the change in memory when the device storage is full', () => {
+    const storage = memoryStorage();
+    storage.setItem = () => {
+      throw new Error('QuotaExceededError');
+    };
+    const store = new SettingsStore(storage);
+    store.update({ north: 'magnetic' });
+    expect(store.state.north).toBe('magnetic');
+  });
+
+  it('reloads when another window changes the settings or clears the storage', () => {
+    const storage = memoryStorage();
+    const store = new SettingsStore(storage);
+    new SettingsStore(storage).update({ north: 'magnetic' });
+    window.dispatchEvent(new StorageEvent('storage', { key: 'ginger.settings' }));
+    store.update({ hub: 'shadow' });
+    expect(store.state).toMatchObject({ north: 'magnetic', hub: 'shadow' });
+
+    storage.removeItem('ginger.settings');
+    window.dispatchEvent(new StorageEvent('storage', { key: null }));
+    expect(store.state).toEqual(defaultSettings);
+  });
+
   it('goes back to automatic language', () => {
     const storage = memoryStorage();
     const store = new SettingsStore(storage);

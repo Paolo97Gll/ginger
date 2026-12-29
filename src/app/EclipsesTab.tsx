@@ -1,6 +1,7 @@
 import '../eclipses/eclipses.css';
 
 import { lazy, Suspense } from 'preact/compat';
+import { useEffect } from 'preact/hooks';
 
 import { findEntry, getCatalog } from '../eclipses/catalog';
 import { EclipseDetail } from '../eclipses/EclipseDetail';
@@ -25,12 +26,18 @@ export default function EclipsesTab(props: { route: Route }) {
   // The detail of a point tapped on the map is for that point, without touching the current place.
   const tapped = point ? eclipsePoint() : null;
   const location = tapped ?? current;
+  // A point route without its point must not silently show the current place.
+  const lost = point && !tapped;
+  useEffect(() => {
+    if (lost) window.location.replace(`#map/eclipse/${eclipse}`);
+  }, [lost, eclipse]);
+  if (lost) return null;
   if (!location) return <Welcome status={gps} />;
 
   if (live && eclipse) {
     return (
       <Suspense fallback={<p class="muted">{t('loading')}</p>}>
-        <LiveScreen id={eclipse} location={location} />
+        <LiveScreen id={eclipse} location={location} point={tapped !== null} />
       </Suspense>
     );
   }
@@ -54,16 +61,16 @@ export default function EclipsesTab(props: { route: Route }) {
 }
 
 /** Live mode of an eclipse; an unknown eclipse, or one the place does not see, shows the detail instead. */
-function LiveScreen(props: { id: string; location: Location }) {
+function LiveScreen(props: { id: string; location: Location; point: boolean }) {
   const catalog = getCatalog();
   const entry = findEntry(catalog, props.id);
   const circumstances = entry && catalog.circumstances(entry.index, props.location);
-  if (!circumstances?.visible) return <EclipseDetail id={props.id} location={props.location} />;
+  if (!circumstances?.visible) return <EclipseDetail id={props.id} location={props.location} point={props.point} />;
   return (
     <EclipseLive
       circumstances={circumstances}
       location={props.location}
-      onClose={() => goBackTo(`#eclipses/${props.id}`)}
+      onClose={() => goBackTo(`#eclipses/${props.id}${props.point ? '/point' : ''}`)}
     />
   );
 }

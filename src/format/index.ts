@@ -162,6 +162,17 @@ export function formatAccuracy(metres: number, language: Language, t: Translate)
   return t('location.accuracy').replace('{value}', value);
 }
 
+/** Size in decimal units, such as "45.3 MB"; a dash when unknown. */
+export function formatBytes(bytes: number | undefined, language: Language): string {
+  if (bytes === undefined) return EM_DASH;
+  const [unit, size] = bytes >= 1e9 ? ['gigabyte', 1e9] : bytes >= 1e6 ? ['megabyte', 1e6] : ['kilobyte', 1e3];
+  return new Intl.NumberFormat(language, {
+    style: 'unit',
+    unit: unit as string,
+    maximumFractionDigits: 1,
+  }).format(bytes / (size as number));
+}
+
 /** Rounded coordinates such as "45.70° N, 8.89° W". */
 export function formatCoordinates(place: NamedPlace, language: Language): string {
   const number = new Intl.NumberFormat(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -171,10 +182,16 @@ export function formatCoordinates(place: NamedPlace, language: Language): string
   return `${number.format(Math.abs(lat))}° ${lat >= 0 ? 'N' : 'S'}, ${number.format(Math.abs(lon))}° ${lon >= 0 ? 'E' : west}`;
 }
 
-/** One-line place of the Today header: the city name, or "Current location, near <city>" (or its coordinates) for GPS. */
-export function formatPlaceLine(place: NamedPlace, language: Language, t: Translate): string {
+/**
+ * One-line place of the Today header: the city name, or "Current location, near <city>" (or its coordinates) for GPS;
+ * "Last position" instead when the GPS is not delivering (`last`).
+ */
+export function formatPlaceLine(place: NamedPlace, language: Language, t: Translate, last = false): string {
   if (place.source !== 'gps') return formatPlaceTitle(place, language, t);
   const name = language === 'it' && place.nameIt ? place.nameIt : place.name;
-  if (name) return t('location.currentNear').replace('{city}', name);
-  return t('location.currentCoords').replace('{coords}', formatCoordinates(place, language));
+  if (name) return t(last ? 'location.lastNear' : 'location.currentNear').replace('{city}', name);
+  return t(last ? 'location.lastCoords' : 'location.currentCoords').replace(
+    '{coords}',
+    formatCoordinates(place, language),
+  );
 }

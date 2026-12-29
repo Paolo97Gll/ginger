@@ -11,8 +11,6 @@ const COORDINATE_STEP = 1e-4;
 export class DailyEventsCache {
   readonly #entries = new Map<string, DailyEvents>();
   readonly #capacity: number;
-  #hits = 0;
-  #misses = 0;
 
   /** @param capacity maximum number of days kept */
   constructor(capacity = 64) {
@@ -37,33 +35,14 @@ export class DailyEventsCache {
     ].join('|');
     const cached = this.#entries.get(key);
     if (cached) {
-      this.#hits++;
       // Re-insert to mark as most recently used.
       this.#entries.delete(key);
       this.#entries.set(key, cached);
       return cached;
     }
-    this.#misses++;
     const events = dailyEvents(rounded, date, timeZone, { elevationCorrection: correction });
     this.#entries.set(key, events);
     if (this.#entries.size > this.#capacity) this.#entries.delete(this.#entries.keys().next().value);
     return events;
-  }
-
-  /** Number of days currently cached. */
-  get size(): number {
-    return this.#entries.size;
-  }
-
-  /** Cache hits and misses since creation or the last {@link clear}. */
-  get stats(): { hits: number; misses: number } {
-    return { hits: this.#hits, misses: this.#misses };
-  }
-
-  /** Empties the cache and resets the statistics. */
-  clear(): void {
-    this.#entries.clear();
-    this.#hits = 0;
-    this.#misses = 0;
   }
 }

@@ -13,17 +13,14 @@ import { PointCard } from '../map/PointCard';
 import { takePick } from '../map/request';
 import { type NextSun, PHASE_COLOR, placeStatus } from '../map/status';
 import { TimeControl } from '../map/TimeControl';
+import { usePointSelection } from '../map/usePointSelection';
 import { useInstant } from './clock';
-import { placeAt } from './coordinates';
 import { useExploration } from './exploration';
 import { useFavorites } from './favorites';
 import { useLocationState } from './location';
 import { useSettings } from './settings';
 import { explorationInstant } from './today';
 import type { Location } from './types';
-
-/** From this width the card and the favorites sit in a side panel. */
-const WIDE = '(min-width: 48rem)';
 
 /** Map tab: the map with day and night, the favorites, the card of a point and the crosshair to add one. */
 export default function MapTab() {
@@ -41,31 +38,11 @@ export default function MapTab() {
   const side = useRef<HTMLElement>(null);
   const [view, setView] = useState<MapView | null>(null);
   const [broken, setBroken] = useState(false);
-  const [selected, setSelected] = useState<Location | null>(null);
   const [picking, setPicking] = useState<{ initial: Location | null } | null>(null);
   const { locate, noPosition, clearNoPosition } = useLocate(view);
-  // Only the answer to the latest tap counts.
-  const request = useRef(0);
+  const { selected, select, selectPoint } = usePointSelection({ view, container, side, clearNoPosition });
   const pickingRef = useRef(false);
   pickingRef.current = picking !== null;
-
-  const select = (place: Location | null) => {
-    request.current++;
-    clearNoPosition();
-    setSelected(place);
-  };
-
-  const selectPoint = async (longitude: number, latitude: number) => {
-    const token = ++request.current;
-    try {
-      const place = await placeAt({ latitude, longitude }, '');
-      if (token !== request.current) return;
-      clearNoPosition();
-      setSelected(place);
-    } catch {
-      // No time zone there: there is nothing to show.
-    }
-  };
 
   useEffect(() => {
     const pick = takePick();
@@ -140,13 +117,6 @@ export default function MapTab() {
         : []),
     ]);
   }, [view, rows, location, selected, picking]);
-
-  // On a narrow screen the card covers the bottom of the map: keep the selected point above it.
-  useEffect(() => {
-    const card = side.current?.querySelector<HTMLElement>('.map-point');
-    if (!view || !selected || !card || window.matchMedia(WIDE).matches) return;
-    view.reveal([selected.longitude, selected.latitude], container.current.clientHeight - card.offsetHeight);
-  }, [view, selected]);
 
   const addPoint = () => {
     const centre = selected ? ([selected.longitude, selected.latitude] as [number, number]) : view.centre();

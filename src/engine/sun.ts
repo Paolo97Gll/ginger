@@ -1,4 +1,4 @@
-import { deltaTSeconds } from './deltaT';
+import { deltaT } from './deltaT';
 import type { Place } from './types';
 import { EARTH_DISTANCE, EARTH_LATITUDE, EARTH_LONGITUDE } from './vsop87Earth';
 
@@ -127,7 +127,7 @@ export function checkPlace(place: Place): { latitude: number; longitude: number;
 function sunKernel(timeMs: number): void {
   const d = timeMs / MS_PER_DAY + UNIX_EPOCH_JD - J2000_JD;
   const tUT = d / 36525;
-  const t = (d + deltaTSeconds(2000 + d / 365.2425) / 86400) / 36525;
+  const t = (d + deltaT(2000 + d / 365.2425) / 86400) / 36525;
   const t2 = t * t;
   const tau = t / 10;
 
@@ -266,14 +266,6 @@ export function sunPosition(timeMs: number, place: Place): SunPosition {
     semiDiameter: SEMI_DIAMETER_AT_1_AU / distance,
     equationOfTime: 4 * wrap180(hourAngle - meanHourAngle),
   };
-}
-
-/** Equation of time in minutes (apparent minus mean solar time) at an instant. */
-export function equationOfTime(timeMs: number): number {
-  sunKernel(timeMs);
-  const utFraction = (((timeMs / MS_PER_DAY) % 1) + 1) % 1;
-  // Longitude cancels out: the hour angle and the mean hour angle both contain it.
-  return 4 * wrap180(scratch[GHA] - (utFraction * 360 - 180));
 }
 
 /** Apparent solar time at an instant and longitude. */

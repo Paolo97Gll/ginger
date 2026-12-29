@@ -155,3 +155,25 @@ describe('formatAccuracy', () => {
     expect(formatAccuracy(1530, 'it', it_)).toBe('Precisione ±1,5 km');
   });
 });
+
+describe('compass and azimuth', () => {
+  it('labels the 16 compass points in both languages', () => {
+    const points = [0, 22.5, 90, 180, 202.5, 225, 247.5, 270, 292.5, 315, 337.5, 359];
+    expect(points.map((a) => compassLabel(a, 'en')).join(' ')).toBe('N NNE E S SSW SW WSW W WNW NW NNW N');
+    expect(points.map((a) => compassLabel(a, 'it')).join(' ')).toBe('N NNE E S SSO SO OSO O ONO NO NNO N');
+  });
+
+  it('applies the declination (east positive) and wraps', () => {
+    expect(azimuthFor(100, 5)).toBe(95);
+    expect(azimuthFor(100, undefined)).toBe(100);
+    expect(azimuthFor(2, 5)).toBe(357);
+    expect(azimuthFor(358, -5)).toBe(3);
+  });
+});
+
+describe('long countdowns', () => {
+  it('does not wrap the hours', () => {
+    expect(formatCountdown(100 * 3_600_000)).toBe('100:00:00');
+    expect(formatCountdown(59_000)).toBe('0:00:59');
+  });
+});

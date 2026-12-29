@@ -1,7 +1,14 @@
 export type { EclipseCategory, EclipseEntry, EclipseFilter } from './catalog';
-export { EclipseCatalog, eclipseCategory, matchesFilter, mayBeVisible, nextEclipseFor } from './catalog';
-export type { EclipsePhase, EclipseState } from './circumstances';
-export { defaultDeltaT, eclipseStateAt, localCircumstances, timingUncertaintySeconds } from './circumstances';
+export { EclipseCatalog, eclipseCategory, matchesFilter, mayBeVisible } from './catalog';
+export type { EclipsePhase, EclipseState, VisibleMaximum } from './circumstances';
+export {
+  CONTACT_ORDER,
+  defaultDeltaT,
+  eclipseStateAt,
+  localCircumstances,
+  timingUncertaintySeconds,
+  visibleMaximum,
+} from './circumstances';
 export type { ContourRing, ObscurationContour } from './contours';
 export { grazingBand, obscurationContours, visibleObscuration } from './contours';
 export { coverage } from './geometry';

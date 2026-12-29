@@ -3,6 +3,7 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { searchCities } from '../../src/app/cities';
 import { clock } from '../../src/app/clock';
 import { locationStore } from '../../src/app/location';
 import { offlineStore } from '../../src/app/offline';
@@ -84,13 +85,46 @@ describe('first launch', () => {
     const button = [...container.querySelectorAll('button')].find((b) => b.textContent === 'Use my location');
     act(() => button.click());
     expect(geolocation.watchPosition).toHaveBeenCalledTimes(1);
-    act(() => locationStore.stopGps());
+    act(() => setLocation({ location: null, gps: 'off' }));
   });
 
   it('shows the Italian texts', () => {
     mount('it');
     expect(text()).toContain('Usa la mia posizione');
     expect(text()).toContain('Cerca una città');
+  });
+
+  it('flags the last GPS position and retries on request', () => {
+    const start = vi.spyOn(locationStore, 'startGps').mockImplementation(() => {});
+    const place = { name: 'Milan', latitude: 45.46, longitude: 9.19, timezone: 'Europe/Rome', source: 'gps' };
+    mount();
+    act(() => setLocation({ location: place, gps: 'denied' }));
+    expect(text()).toContain('Last position, near Milan');
+    const retry = [...container.querySelectorAll('button')].find((b) => b.textContent === 'Retry');
+    act(() => retry.click());
+    expect(start).toHaveBeenCalledTimes(1);
+    act(() => setLocation({ location: place, gps: 'locating' }));
+    expect(text()).toContain('Current location, near Milan');
+    expect(text()).not.toContain('GPS not available');
+    act(() => setLocation({ location: null, gps: 'off' }));
+    start.mockRestore();
+  });
+
+  it('drops the results of a search still pending when the text is cleared', async () => {
+    let answer: (found: City[]) => void;
+    vi.mocked(searchCities).mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    mount();
+    const searchButton = [...container.querySelectorAll('button')].find((b) => b.textContent === 'Search a city');
+    act(() => searchButton.click());
+    const input = container.querySelector('input');
+    for (const value of ['mil', '']) {
+      await act(async () => {
+        input.value = value;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    }
+    await act(async () => answer([milan]));
+    expect(container.querySelector('.search-result')).toBeNull();
   });
 
   it('searches a city and selects it', async () => {

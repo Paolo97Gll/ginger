@@ -1,5 +1,5 @@
 import { distanceMetres, parseLocation } from './location';
-import { deviceStorage } from './storage';
+import { deviceStorage, trySave } from './storage';
 import { Store, useStore } from './store';
 import type { Location } from './types';
 
@@ -13,10 +13,18 @@ export const NEAR_DUPLICATE_M = 1000;
  */
 export class FavoritesStore extends Store<Location[]> {
   readonly #storage: Storage;
+  /** False when the last change could not be written to the device. */
+  saved = true;
 
   constructor(storage: Storage = deviceStorage()) {
     super(FavoritesStore.#load(storage));
     this.#storage = storage;
+    // Another window changed the list (or cleared the storage): reload it, so that the next save keeps its changes.
+    globalThis.addEventListener?.('storage', (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEY && event.key !== null) return;
+      this.saved = true;
+      this.set(FavoritesStore.#load(storage));
+    });
   }
 
   /** Appends a place (its GPS source, if any, becomes `custom`, so it never follows the device). */
@@ -37,7 +45,7 @@ export class FavoritesStore extends Store<Location[]> {
   }
 
   #save(favorites: Location[]): void {
-    this.#storage.setItem(STORAGE_KEY, JSON.stringify(favorites));
+    this.saved = trySave(this.#storage, STORAGE_KEY, JSON.stringify(favorites));
     this.set(favorites);
   }
 

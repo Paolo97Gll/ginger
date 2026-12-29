@@ -201,12 +201,20 @@
 .wheel-time {
   white-space: nowrap;
 }
+/* One stack of cards on narrow screens, with the twilights (the card after the wheel) last. */
 .wheel-body {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--gap);
 }
-.wheel-stats > .card + .card {
-  margin-top: var(--gap);
+.wheel-col {
+  display: contents;
+}
+.wheel-body .wheel-col > .card {
+  margin: 0;
+}
+.wheel-card + .card {
+  order: 1;
 }
 .wheel-footnote {
   margin: var(--gap-s) 0 0;
@@ -283,17 +291,18 @@
     max-width: 76rem;
   }
 
+  /* Two independent columns: the twilights sit right under the wheel. */
   .wheel-body {
+    display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     align-items: start;
   }
-}
 
-/* The wheel stays in view while the data scrolls, when the window is tall enough. */
-@media (min-width: 64rem) and (min-height: 48rem) {
-  .wheel-detail .wheel-card {
-    position: sticky;
-    top: 1rem;
+  .wheel-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    min-width: 0;
   }
 }
 

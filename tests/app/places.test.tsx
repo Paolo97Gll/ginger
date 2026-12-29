@@ -85,6 +85,17 @@ describe('Places tab', () => {
     expect(host.querySelector('.place-detail')).toBeNull();
   });
 
+  it('says when the favorites cannot be saved', () => {
+    const setItem = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError');
+    });
+    act(() => favoritesStore.add({ ...locationOf(milan) }));
+    expect(host.querySelector('.notice[role="status"]')?.textContent).toContain('could not be saved');
+    setItem.mockRestore();
+    act(() => favoritesStore.remove(0));
+    expect(host.querySelector('.notice')).toBeNull();
+  });
+
   it('previews a search result, adds it to the favorites, then removes it', async () => {
     const search = host.querySelector('input[type=search]') as HTMLInputElement;
     await type(search, 'mil');

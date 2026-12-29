@@ -69,6 +69,24 @@ describe('WakeLockKeeper', () => {
     expect(request).toHaveBeenCalledTimes(1);
   });
 
+  it('reports a lock dropped by the browser only while the page is visible', async () => {
+    const first = makeSentinel();
+    const second = makeSentinel();
+    const sentinels = [first, second];
+    mockWakeLock(async () => sentinels.shift());
+    const status: WakeLockStatus[] = [];
+    const keeper = new WakeLockKeeper((s) => status.push(s));
+    await keeper.acquire();
+    setHidden(true);
+    first.dropByBrowser();
+    expect(status).toEqual(['active']);
+    setHidden(false);
+    await vi.waitFor(() => expect(status).toEqual(['active', 'active']));
+    second.dropByBrowser();
+    expect(status).toEqual(['active', 'active', 'denied']);
+    keeper.release();
+  });
+
   it('reports unsupported browsers', async () => {
     const status: WakeLockStatus[] = [];
     await new WakeLockKeeper((s) => status.push(s)).acquire();

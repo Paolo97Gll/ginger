@@ -3,8 +3,7 @@ import type { City, NearestCity } from './cities';
 /** Request sent to the cities worker. */
 export type CityRequest =
   | { id: number; type: 'search'; query: string; limit: number }
-  | { id: number; type: 'nearest'; lat: number; lon: number; maxKm?: number }
-  | { id: number; type: 'byId'; cityId: number };
+  | { id: number; type: 'nearest'; lat: number; lon: number; maxKm?: number };
 
 /** Response sent back by the cities worker. */
 export type CityResponse = { id: number; result: unknown } | { id: number; error: string };
@@ -29,18 +28,6 @@ export class CityClient {
   /** Finds the nearest city to a point, null when none is within `maxKm` (see `nearestCity`). */
   nearest(lat: number, lon: number, maxKm?: number): Promise<NearestCity | null> {
     return this.#request({ type: 'nearest', lat, lon, maxKm });
-  }
-
-  /** Returns a city by GeoNames identifier. */
-  byId(cityId: number): Promise<City | null> {
-    return this.#request({ type: 'byId', cityId });
-  }
-
-  /** Stops the worker; pending requests are rejected. */
-  dispose(): void {
-    this.#worker?.terminate();
-    this.#worker = null;
-    this.#fail(new Error('The cities worker was disposed'));
   }
 
   #request<T>(request: WithoutId<CityRequest>): Promise<T> {

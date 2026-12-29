@@ -12,12 +12,16 @@ import { render } from 'preact';
 import { registerSW } from 'virtual:pwa-register';
 
 import { disableZoomGestures } from './app/noZoom';
-import { offlineStore } from './app/offline';
+import { offlineStore, reloadWhenNotLive } from './app/offline';
 import { Root } from './app/Root';
 import { offlineMapStore } from './map/offlineMap';
 
 disableZoomGestures(document);
-registerSW({ immediate: true, onOfflineReady: () => offlineStore.markReady() });
+registerSW({
+  immediate: true,
+  onOfflineReady: () => offlineStore.markReady(),
+  onNeedReload: () => reloadWhenNotLive(),
+});
 
 render(<Root />, document.getElementById('app'));
 // Downloads for offline use start with the app, whatever the screen, once the first render is out of the way.

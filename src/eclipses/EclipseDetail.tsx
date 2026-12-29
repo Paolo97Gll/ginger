@@ -11,10 +11,12 @@ import { MagneticNotice } from '../components/MagneticNotice';
 import { Cell, Value } from '../components/Value';
 import {
   type Contact,
+  CONTACT_ORDER,
   type ContactType,
   type EclipseCircumstances,
   type EclipseState,
   eclipseStateAt,
+  visibleMaximum,
 } from '../eclipse';
 import { type LocalDate, localDateOf } from '../engine';
 import {
@@ -32,14 +34,13 @@ import { useLanguage, useT } from '../i18n';
 import type { TranslationKey } from '../i18n/en';
 import { findEntry, getCatalog } from './catalog';
 import { formatContactDelta, formatDuration, formatEclipseDate, formatMagnitude, formatObscuration } from './format';
+import { beeper } from './live/beeper';
 
 const SkySection = lazy(() => import('./sky/SkySection'));
 
 /** Uncertainty (seconds) above which the times are flagged as indicative. */
 const INDICATIVE_SECONDS = 30;
 const MINUTE_MS = 60_000;
-
-const CONTACTS: ContactType[] = ['c1', 'c2', 'max', 'c3', 'c4'];
 
 const NAME_KEYS: Record<string, TranslationKey> = {
   total: 'eclipse.type.total',
@@ -121,21 +122,23 @@ function InProgress(props: { state: EclipseState; circumstances: EclipseCircumst
   const next = state.next;
   return (
     <section class="card eclipse-progress" aria-live="off">
-      <h2>{t('eclipse.inProgress')}</h2>
-      <div class="progress-numbers">
-        <div>
-          <div class="cell-label">{t('eclipse.phase')}</div>
-          <div class="phase-name">{phase}</div>
+      <h2>{t(state.sunUp ? 'eclipse.inProgress' : 'eclipse.sunDown')}</h2>
+      {state.sunUp && (
+        <div class="progress-numbers">
+          <div>
+            <div class="cell-label">{t('eclipse.phase')}</div>
+            <div class="phase-name">{phase}</div>
+          </div>
+          <div>
+            <div class="cell-label">{t('eclipse.obscuration')}</div>
+            <Value value={formatObscuration(state.obscuration, language)} />
+          </div>
+          <div>
+            <div class="cell-label">{t('eclipse.magnitude')}</div>
+            <Value value={formatMagnitude(state.magnitude, language)} />
+          </div>
         </div>
-        <div>
-          <div class="cell-label">{t('eclipse.obscuration')}</div>
-          <Value value={formatObscuration(state.obscuration, language)} />
-        </div>
-        <div>
-          <div class="cell-label">{t('eclipse.magnitude')}</div>
-          <Value value={formatMagnitude(state.magnitude, language)} />
-        </div>
-      </div>
+      )}
       <div
         class="progress-bar"
         role="progressbar"
@@ -212,7 +215,18 @@ export function EclipseDetail(props: { id: string; location: Location; point?: b
   const date = circumstances.max ? localDateOf(circumstances.max.time, zone) : record;
   const state = eclipseStateAt(circumstances, now);
   const { kind, visible } = circumstances;
-  const central = kind === 'total' || kind === 'annular';
+  const seen = visibleMaximum(circumstances);
+  const central = seen.kind === 'total' || seen.kind === 'annular';
+  const variant = kind === 'annular' ? 'annular' : 'total';
+  // What the Sun below the horizon takes away from this place.
+  const notes: string[] = [];
+  if (visible && !central && seen.kind !== kind) notes.push(t(`eclipse.hidden.${variant}`));
+  if (central && visible && !circumstances.c3.sunUp) notes.push(t(`eclipse.sets.${variant}`));
+  if (central && visible && !circumstances.c2.sunUp) notes.push(t(`eclipse.rises.${variant}`));
+  if (seen.at) {
+    notes.push(t('eclipse.maxBelow').replace('{value}', formatObscuration(circumstances.obscuration, language)));
+  }
+  const atSub = seen.at && t(seen.at === 'sunset' ? 'eclipse.atSunsetSub' : 'eclipse.atSunriseSub');
   const inProgress = visible && (state.phase === 'partial' || state.phase === 'central');
   const uncertain = circumstances.uncertaintySeconds > INDICATIVE_SECONDS;
   const seconds = Math.round(circumstances.uncertaintySeconds);
@@ -244,9 +258,16 @@ export function EclipseDetail(props: { id: string; location: Location; point?: b
           span
           label={t('eclipse.seenHere')}
           tone={central && visible ? 'gold' : undefined}
-          sub={t(!visible && kind !== 'none' ? 'eclipse.sunBelow' : (`eclipse.seenSub.${kind}` as TranslationKey))}
+          sub={
+            <>
+              {t(!visible && kind !== 'none' ? 'eclipse.sunBelow' : (`eclipse.seenSub.${seen.kind}` as TranslationKey))}
+              {notes.map((note) => (
+                <div key={note}>{note}</div>
+              ))}
+            </>
+          }
         >
-          <span class="phase-name">{t(`eclipse.seen.${kind}` as TranslationKey)}</span>
+          <span class="phase-name">{t(`eclipse.seen.${seen.kind}` as TranslationKey)}</span>
         </Cell>
         {kind !== 'none' && (
           <>
@@ -255,15 +276,19 @@ export function EclipseDetail(props: { id: string; location: Location; point?: b
             </Cell>
             <Cell
               label={t(kind === 'annular' ? 'eclipse.annularDuration' : 'eclipse.totalDuration')}
-              sub={central ? formatDuration(circumstances.centralDuration) : t('eclipse.noCentral')}
+              sub={
+                central
+                  ? formatDuration(circumstances.centralDuration)
+                  : t(seen.kind === kind ? 'eclipse.noCentral' : 'eclipse.sunDown')
+              }
             >
               <Value value={central ? clockDuration(circumstances.centralDuration) : EM_DASH} long />
             </Cell>
-            <Cell label={t('eclipse.magnitude')} sub={t('eclipse.magnitudeHint')}>
-              <Value value={formatMagnitude(circumstances.magnitude, language)} />
+            <Cell label={t('eclipse.magnitude')} sub={atSub || t('eclipse.magnitudeHint')}>
+              <Value value={formatMagnitude(seen.magnitude, language)} />
             </Cell>
-            <Cell label={t('eclipse.obscuration')} sub={t('eclipse.obscurationHint')}>
-              <Value value={formatObscuration(circumstances.obscuration, language)} />
+            <Cell label={t('eclipse.obscuration')} sub={atSub || t('eclipse.obscurationHint')}>
+              <Value value={formatObscuration(seen.obscuration, language)} />
             </Cell>
           </>
         )}
@@ -279,7 +304,11 @@ export function EclipseDetail(props: { id: string; location: Location; point?: b
       {liveAvailable(circumstances, now, zone) && (
         <button
           class="btn btn-primary live-button"
-          onClick={() => navigate(`eclipses/${props.id}${props.point ? '/point' : ''}/live`)}
+          onClick={() => {
+            // Audio starts only from a tap: this one, so the live screen already sounds.
+            if (settings.eclipseSound) void beeper.unlock();
+            navigate(`eclipses/${props.id}${props.point ? '/point' : ''}/live`);
+          }}
         >
           {t('eclipse.openLive')}
         </button>
@@ -300,7 +329,7 @@ export function EclipseDetail(props: { id: string; location: Location; point?: b
         <section class="card">
           <h2>{t('eclipse.contacts')}</h2>
           <ul class="contacts">
-            {CONTACTS.map((type) => {
+            {CONTACT_ORDER.map((type) => {
               const contact = circumstances[type];
               return (
                 contact && (
@@ -332,8 +361,8 @@ export function EclipseDetail(props: { id: string; location: Location; point?: b
       <section class="card eclipse-safety" aria-labelledby="eclipse-safety-title">
         <h2 id="eclipse-safety-title">{t('eclipse.safetyTitle')}</h2>
         <p class="setting-hint">{t('eclipse.safety')}</p>
-        {kind === 'total' && <p class="setting-hint">{t('eclipse.safetyTotal')}</p>}
-        {kind === 'annular' && <p class="setting-hint">{t('eclipse.safetyAnnular')}</p>}
+        {visible && seen.kind === 'total' && <p class="setting-hint">{t('eclipse.safetyTotal')}</p>}
+        {visible && seen.kind === 'annular' && <p class="setting-hint">{t('eclipse.safetyAnnular')}</p>}
       </section>
     </section>
   );

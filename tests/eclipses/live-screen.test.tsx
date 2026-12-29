@@ -3,6 +3,7 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { locationStore } from '../../src/app/location';
 import { settingsStore } from '../../src/app/settings';
 import { defaultSettings, type Location } from '../../src/app/types';
 import { localCircumstances } from '../../src/eclipse';
@@ -24,11 +25,11 @@ const total = localCircumstances(ECLIPSE_2027, luxor, { deltaT: 71.7 });
 
 let root: HTMLElement;
 
-function mount(language: Language = 'en', onClose = (): void => undefined) {
+function mount(language: Language = 'en', onClose = (): void => undefined, place = luxor) {
   act(() =>
     render(
       <I18nProvider language={language}>
-        <EclipseLive circumstances={total} location={luxor} onClose={onClose} />
+        <EclipseLive circumstances={total} location={place} onClose={onClose} />
       </I18nProvider>,
       root,
     ),
@@ -58,6 +59,19 @@ describe('EclipseLive', () => {
     act(() => render(null, root));
     root.remove();
     vi.useRealTimers();
+  });
+
+  it('says a GPS place with no positions coming in is the last one, and offers to retry', () => {
+    mount();
+    expect(root.querySelector('.gps-notice')).toBeNull();
+    expect(root.querySelector('.subtitle').textContent).toBe('Luxor');
+
+    const retry = vi.spyOn(locationStore, 'startGps').mockImplementation(() => undefined);
+    mount('en', undefined, { ...luxor, source: 'gps' });
+    expect(root.querySelector('.subtitle').textContent).toBe('Last position, near Luxor');
+    act(() => root.querySelector<HTMLButtonElement>('.gps-notice button').click());
+    expect(retry).toHaveBeenCalledOnce();
+    retry.mockRestore();
   });
 
   it('shows the place clock with seconds and the zone, and the wait for C1', () => {
@@ -97,7 +111,7 @@ describe('EclipseLive', () => {
     mount();
     expect(text()).not.toContain('%');
     goTo(total.max.time);
-    expect(text()).toContain('100.0 %');
+    expect(text()).toContain('100.0%');
     expect(text()).toContain('Sun altitude');
   });
 
@@ -142,7 +156,7 @@ describe('EclipseLive', () => {
     mount();
     expect(root.querySelector('.live-safety')?.textContent).toContain('until totality begins');
     goTo(total.max.time);
-    expect(root.querySelector('.live-safety')?.textContent).toContain('filters can be off now');
+    expect(root.querySelector('.live-safety')?.textContent).toContain('by the times calculated for this place');
   });
 
   it('saves the sound toggle on the device and notes when the screen cannot be kept on', async () => {
@@ -155,6 +169,12 @@ describe('EclipseLive', () => {
     act(() => toggle?.click());
     expect(settingsStore.state.eclipseSound).toBe(true);
     expect(root.querySelector('[role=switch]')?.getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('asks for a tap while the saved sound setting has no audio yet', () => {
+    settingsStore.update({ eclipseSound: true });
+    mount();
+    expect(text()).toContain('Tap to turn the sound on');
   });
 
   it('calls onClose from the back button', () => {

@@ -1,4 +1,4 @@
-import type { ContactType, EclipseCircumstances } from '../../eclipse';
+import { CONTACT_ORDER, type EclipseCircumstances } from '../../eclipse';
 
 /** Kind of sound cue: a beep at a contact, or the short warning 10 seconds before C2 and C3. */
 export type CueKind = 'contact' | 'warning';
@@ -14,8 +14,6 @@ const WARNING_MS = 10_000;
 /** A cue older than this is never played (the app was in the background, or the clock jumped). */
 export const STALE_MS = 3000;
 
-const CONTACTS: ContactType[] = ['c1', 'c2', 'max', 'c3', 'c4'];
-
 /**
  * Decides which sound cues are due at each clock tick: one at every contact that is above the horizon, plus a warning
  * 10 s before the start and the end of the central phase. Each cue fires once, and only if it is at most
@@ -26,7 +24,7 @@ export class CueScheduler {
   readonly #fired = new Set<string>();
 
   constructor(circumstances: EclipseCircumstances) {
-    for (const type of CONTACTS) {
+    for (const type of CONTACT_ORDER) {
       const contact = circumstances[type];
       if (!contact || contact.clamped || !contact.sunUp) continue;
       this.#cues.push({ id: type, kind: 'contact', time: contact.time });

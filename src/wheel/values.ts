@@ -1,17 +1,3 @@
-import type { NorthMode } from '../app/types';
-
-/** Names of the 16 compass points from the translation (space separated, starting at north). */
-export function compassLabel(azimuth: number, names: string): string {
-  const points = names.split(' ');
-  return points[Math.round((((azimuth % 360) + 360) % 360) / 22.5) % points.length];
-}
-
-/** Azimuth to show: true north, or magnetic north when the declination (east positive) is subtracted. */
-export function displayAzimuth(trueAzimuth: number, north: NorthMode, declination = 0): number {
-  const azimuth = north === 'magnetic' ? trueAzimuth - declination : trueAzimuth;
-  return ((azimuth % 360) + 360) % 360;
-}
-
 /** Elevation with an explicit sign and one decimal: "+2.3", "−0.4", "0.0". */
 export function formatElevation(elevation: number): string {
   const text = Math.abs(elevation).toFixed(1);
@@ -28,38 +14,6 @@ export function shadowRatio(elevation: number): number | null {
 export function formatShadow(ratio: number | null): string {
   if (ratio === null) return '—';
   return ratio > 99 ? '>99' : ratio.toFixed(ratio < 10 ? 2 : 1);
-}
-
-/** Countdown H:MM:SS from a duration in ms; derived from the instants, never incremented. */
-export function formatCountdown(durationMs: number): string {
-  const total = Math.max(0, Math.floor(durationMs / 1000));
-  const hours = Math.floor(total / 3600);
-  const minutes = Math.floor((total % 3600) / 60);
-  const seconds = total % 60;
-  return `${hours}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-}
-
-const clockFormatters = new Map<string, Intl.DateTimeFormat>();
-
-/** Local 24 h time "HH:MM" in a zone; `rounded` rounds to the nearest minute instead of truncating. */
-export function formatClock(timeMs: number, timeZone: string, rounded = false): string {
-  let formatter = clockFormatters.get(timeZone);
-  if (!formatter) {
-    formatter = new Intl.DateTimeFormat('en-GB', {
-      timeZone,
-      hourCycle: 'h23',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-    clockFormatters.set(timeZone, formatter);
-  }
-  return formatter.format(rounded ? timeMs + 30_000 : timeMs);
-}
-
-/** Day offset suffix of an event: "+1 d", "−1 d" or an empty string. */
-export function formatDayOffset(offset: number): string {
-  if (offset === 0) return '';
-  return `${offset > 0 ? '+' : '−'}${Math.abs(offset)} d`;
 }
 
 /** Duration in whole minutes as "8h 43m". */

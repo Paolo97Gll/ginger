@@ -7,7 +7,7 @@ import { cityName, searchCities } from './cities';
 
 /**
  * Minimal offline city search: input and result list; tapping a result calls `onPick`. `whenEmpty`, if given, renders
- * extra content (for the typed text) under the "no city found" message; `autoFocus` defaults to true.
+ * extra content (for the typed text) under the "no city found" or "search failed" message; `autoFocus` defaults to true.
  */
 export function CitySearch(props: {
   onPick: (city: City) => void;
@@ -17,20 +17,23 @@ export function CitySearch(props: {
   const t = useT();
   const language = useLanguage();
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<City[] | null>(null);
+  const [results, setResults] = useState<City[] | 'failed' | null>(null);
   const request = useRef(0);
 
   useEffect(() => {
     const text = query.trim();
+    // Also for empty text, so that a pending search is dropped.
+    const id = ++request.current;
     if (!text) {
       setResults(null);
       return;
     }
-    const id = ++request.current;
     searchCities(text)
       .then((found) => id === request.current && setResults(found))
-      .catch(() => id === request.current && setResults([]));
+      .catch(() => id === request.current && setResults('failed'));
   }, [query]);
+
+  const nothing = results === 'failed' || results?.length === 0;
 
   return (
     <div class="city-search">
@@ -46,9 +49,9 @@ export function CitySearch(props: {
         value={query}
         onInput={(event) => setQuery(event.currentTarget.value)}
       />
-      {results && results.length === 0 && <p class="muted search-empty">{t('search.none')}</p>}
-      {results && results.length === 0 && props.whenEmpty?.(query.trim())}
-      {results && results.length > 0 && (
+      {nothing && <p class="muted search-empty">{t(results === 'failed' ? 'search.error' : 'search.none')}</p>}
+      {nothing && props.whenEmpty?.(query.trim())}
+      {Array.isArray(results) && results.length > 0 && (
         <ul class="search-results">
           {results.map((city) => (
             <li key={city.id}>

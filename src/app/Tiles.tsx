@@ -144,7 +144,7 @@ function SunEventCell(props: { view: View; label: string; absent: string; result
 }
 
 /** Sunrise and sunset; a single explanatory cell when the Sun neither rises nor sets on the date. */
-export function SunCells(props: { view: View; children?: unknown }) {
+export function SunCells(props: { view: View }) {
   const { view } = props;
   const t = useT();
   const key = viewKey(view);

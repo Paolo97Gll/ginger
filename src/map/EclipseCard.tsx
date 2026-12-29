@@ -8,7 +8,7 @@ import {
   type EclipseCircumstances,
   type EclipseEntry,
   type EclipsePath,
-  visibleObscuration,
+  visibleMaximum,
 } from '../eclipse';
 import { eclipseId, getCatalog } from '../eclipses/catalog';
 import { formatObscuration } from '../eclipses/format';
@@ -28,8 +28,13 @@ function standing(
   circumstances: EclipseCircumstances,
   path: EclipsePath,
 ): { key: TranslationKey; km?: number } {
-  const { kind, visible } = circumstances;
-  if (kind === 'none' || !visible) return { key: 'map.eclipse.notVisible' };
+  const { visible } = circumstances;
+  if (circumstances.kind === 'none' || !visible) return { key: 'map.eclipse.notVisible' };
+  const { kind } = visibleMaximum(circumstances);
+  // Inside the band, but the central phase stays below the horizon.
+  if (kind !== circumstances.kind) {
+    return { key: circumstances.kind === 'annular' ? 'eclipse.hidden.annular' : 'eclipse.hidden.total' };
+  }
   if (kind === 'partial') return { key: path.central.length ? 'map.eclipse.outside' : 'map.eclipse.partial' };
   if (!path.central.length) return { key: kind === 'total' ? 'eclipse.phase.total' : 'eclipse.phase.annular' };
   const distance = distanceToLineKm(place, path.central);
@@ -58,15 +63,12 @@ export function EclipseCard(props: {
   const language = useLanguage();
   const { entry, path, place } = props;
   const circumstances = useMemo(() => getCatalog().circumstances(entry.index, place), [entry, place]);
-  const { kind, c1, c2, c3, max } = circumstances;
+  const { c1, c2, c3, max } = circumstances;
+  const seen = visibleMaximum(circumstances);
+  const { kind } = seen;
   const status = useMemo(() => standing(place, circumstances, path), [place, circumstances, path]);
   const visible = kind !== 'none' && circumstances.visible;
   const central = kind === 'total' || kind === 'annular';
-  // The same value as the zones of the map: what is seen with the Sun up.
-  const partial = useMemo(
-    () => (kind === 'partial' ? visibleObscuration(entry.record, place) : null),
-    [kind, entry, place],
-  );
   const zone = place.timezone;
   const date = max ? localDateOf(max.time, zone) : entry.record;
 
@@ -114,7 +116,7 @@ export function EclipseCard(props: {
             </div>
             <div class="map-cell-value">
               {!central
-                ? formatObscuration(partial.obscuration, language)
+                ? formatObscuration(seen.obscuration, language)
                 : c2.clamped || c3.clamped
                   ? EM_DASH
                   : formatShort(circumstances.centralDuration)}
@@ -124,7 +126,13 @@ export function EclipseCard(props: {
                 ? c2.sunUp && c3.sunUp
                   ? t('map.eclipse.duration')
                   : t('map.eclipse.sunDown')
-                : t(partial.atMaximum ? 'map.eclipse.atMax' : 'map.eclipse.sunUp')}
+                : t(
+                    seen.at === null
+                      ? 'map.eclipse.atMax'
+                      : seen.at === 'sunset'
+                        ? 'eclipse.atSunsetSub'
+                        : 'eclipse.atSunriseSub',
+                  )}
             </div>
           </div>
         </div>

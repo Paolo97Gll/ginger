@@ -24,6 +24,7 @@ describe('searchOnline', () => {
     const results = await searchOnline('Mal nate', 'it', fetcher);
     expect(fetcher).toHaveBeenCalledWith(
       'https://geocoding-api.open-meteo.com/v1/search?name=Mal%20nate&count=8&language=it&format=json',
+      { signal: expect.any(AbortSignal) },
     );
     expect(results).toEqual([
       {

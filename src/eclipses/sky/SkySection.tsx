@@ -3,7 +3,7 @@ import './sky.css';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 
 import { Segmented } from '../../components/Controls';
-import { type ContactType, type EclipseCircumstances, eclipseSkyAt } from '../../eclipse';
+import { CONTACT_ORDER, type ContactType, type EclipseCircumstances, eclipseSkyAt } from '../../eclipse';
 import { sunPosition } from '../../engine';
 import { azimuthFor, compassLabel, formatAzimuth, formatTime } from '../../format';
 import { useLanguage, useT } from '../../i18n';
@@ -13,7 +13,6 @@ import { magnification, skyFrame } from './layout';
 import { peakFinderUrl } from './peakfinder';
 import { DiscView, DRAWN_SUN_RADIUS, SkyView } from './SkyView';
 
-const CONTACTS: ContactType[] = ['c1', 'c2', 'max', 'c3', 'c4'];
 /** Granularity of the slider in seconds; the contact segments reach the exact contact times. */
 const SLIDER_STEP = 30;
 const PATH_SAMPLES = 12;
@@ -140,7 +139,7 @@ export default function SkySection(props: {
           label={t('eclipse.sky.instant')}
           hideLabel
           value={typeof selected === 'string' ? selected : undefined}
-          options={CONTACTS.filter((type) => circumstances[type]).map((type) => ({
+          options={CONTACT_ORDER.filter((type) => circumstances[type]).map((type) => ({
             value: type,
             label: t(`eclipse.sky.contact.${type}` as TranslationKey),
           }))}

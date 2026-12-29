@@ -6,7 +6,6 @@ import {
   DailyEventsCache,
   decimalYear,
   deltaT,
-  equationOfTime,
   type Place,
   refraction,
   seasons,
@@ -18,23 +17,16 @@ import { seasonsData } from './fixtures';
 
 describe('delta T', () => {
   it('matches the Espenak-Meeus values', () => {
-    expect(deltaT(2000).seconds).toBeCloseTo(63.8, 0);
-    expect(deltaT(2020).seconds).toBeCloseTo(71.6, 0);
-    expect(deltaT(1900).seconds).toBeCloseTo(-2.8, 0);
-    expect(deltaT(1950).seconds).toBeCloseTo(29.1, 0);
-    expect(deltaT(2100).seconds).toBeCloseTo(202, -1);
-  });
-
-  it('flags the extrapolation after 2100', () => {
-    expect(deltaT(2026).uncertain).toBe(false);
-    expect(deltaT(2100).uncertain).toBe(false);
-    expect(deltaT(2100.01).uncertain).toBe(true);
-    expect(deltaT(2200).uncertain).toBe(true);
+    expect(deltaT(2000)).toBeCloseTo(63.8, 0);
+    expect(deltaT(2020)).toBeCloseTo(71.6, 0);
+    expect(deltaT(1900)).toBeCloseTo(-2.8, 0);
+    expect(deltaT(1950)).toBeCloseTo(29.1, 0);
+    expect(deltaT(2100)).toBeCloseTo(202, -1);
   });
 
   it('is continuous across the pieces of the polynomial', () => {
     for (const year of [-500, 500, 1600, 1700, 1800, 1860, 1900, 1920, 1941, 1961, 1986, 2005, 2050, 2150]) {
-      expect(Math.abs(deltaT(year - 1e-6).seconds - deltaT(year + 1e-6).seconds), String(year)).toBeLessThan(1.5);
+      expect(Math.abs(deltaT(year - 1e-6) - deltaT(year + 1e-6)), String(year)).toBeLessThan(1.5);
     }
   });
 
@@ -116,9 +108,11 @@ describe('seasons', () => {
 
 describe('equation of time and apparent solar time', () => {
   it('has the known extremes', () => {
-    expect(equationOfTime(Date.UTC(2024, 1, 11, 12))).toBeCloseTo(-14.2, 0);
-    expect(equationOfTime(Date.UTC(2024, 10, 3, 12))).toBeCloseTo(16.4, 0);
-    expect(Math.abs(equationOfTime(Date.UTC(2024, 3, 15, 12)))).toBeLessThan(0.5);
+    expect(sunPosition(Date.UTC(2024, 1, 11, 12), { latitude: 0, longitude: 0 }).equationOfTime).toBeCloseTo(-14.2, 0);
+    expect(sunPosition(Date.UTC(2024, 10, 3, 12), { latitude: 0, longitude: 0 }).equationOfTime).toBeCloseTo(16.4, 0);
+    expect(Math.abs(sunPosition(Date.UTC(2024, 3, 15, 12), { latitude: 0, longitude: 0 }).equationOfTime)).toBeLessThan(
+      0.5,
+    );
   });
 
   it('shows 12:00 at the transit', () => {
@@ -129,7 +123,10 @@ describe('equation of time and apparent solar time', () => {
     expect(Math.abs(apparentSolarTime(noon, 0).secondsOfDay - 43200)).toBeLessThan(1);
     const time = apparentSolarTime(Date.UTC(2024, 1, 11, 12), 0);
     expect(time.secondsOfDay).toBeCloseTo(43200 - 14.2 * 60, -2);
-    expect(time.equationOfTime).toBeCloseTo(equationOfTime(Date.UTC(2024, 1, 11, 12)), 6);
+    expect(time.equationOfTime).toBeCloseTo(
+      sunPosition(Date.UTC(2024, 1, 11, 12), { latitude: 0, longitude: 0 }).equationOfTime,
+      6,
+    );
     // 15 degrees east is one hour ahead.
     expect(apparentSolarTime(noon, 15).secondsOfDay).toBeCloseTo(43200 + 3600, -1);
   });
@@ -166,17 +163,17 @@ describe('daily events cache', () => {
   const place: Place = { latitude: 41.9028, longitude: 12.4964, elevation: 21 };
   const day = { year: 2026, month: 3, day: 1 };
 
-  it('hits on repeated requests and misses on different keys', () => {
+  it('returns the same object on repeated requests and computes each different key', () => {
     const cache = new DailyEventsCache(8);
     const first = cache.get(place, day, 'Europe/Rome');
     expect(cache.get(place, day, 'Europe/Rome')).toBe(first);
-    expect(cache.stats).toEqual({ hits: 1, misses: 1 });
-    cache.get(place, { ...day, day: 2 }, 'Europe/Rome');
-    cache.get(place, day, 'UTC');
-    cache.get(place, day, 'Europe/Rome', { elevationCorrection: false });
-    cache.get({ ...place, elevation: 900 }, day, 'Europe/Rome');
-    expect(cache.stats).toEqual({ hits: 1, misses: 5 });
-    expect(cache.size).toBe(5);
+    const others = [
+      cache.get(place, { ...day, day: 2 }, 'Europe/Rome'),
+      cache.get(place, day, 'UTC'),
+      cache.get(place, day, 'Europe/Rome', { elevationCorrection: false }),
+      cache.get({ ...place, elevation: 900 }, day, 'Europe/Rome'),
+    ];
+    expect(new Set([first, ...others]).size).toBe(5);
   });
 
   it('rounds the coordinates, so nearby requests share an entry and results never depend on the history', () => {
@@ -184,24 +181,17 @@ describe('daily events cache', () => {
     const a = cache.get({ ...place, latitude: 41.90281 }, day, 'Europe/Rome');
     const b = cache.get({ ...place, latitude: 41.90279 }, day, 'Europe/Rome');
     expect(b).toBe(a);
-    expect(cache.stats.hits).toBe(1);
     expect(a).toEqual(new DailyEventsCache().get({ ...place, latitude: 41.90279 }, day, 'Europe/Rome'));
   });
 
   it('evicts the least recently used day', () => {
     const cache = new DailyEventsCache(2);
-    cache.get(place, day, 'UTC');
-    cache.get(place, { ...day, day: 2 }, 'UTC');
+    const first = cache.get(place, day, 'UTC');
+    const second = cache.get(place, { ...day, day: 2 }, 'UTC');
     cache.get(place, day, 'UTC');
     cache.get(place, { ...day, day: 3 }, 'UTC');
-    expect(cache.size).toBe(2);
-    cache.get(place, day, 'UTC');
-    expect(cache.stats.hits).toBe(2);
-    cache.get(place, { ...day, day: 2 }, 'UTC');
-    expect(cache.stats.misses).toBe(4);
-    cache.clear();
-    expect(cache.size).toBe(0);
-    expect(cache.stats).toEqual({ hits: 0, misses: 0 });
+    expect(cache.get(place, day, 'UTC')).toBe(first);
+    expect(cache.get(place, { ...day, day: 2 }, 'UTC')).not.toBe(second);
   });
 });
 

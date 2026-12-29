@@ -1,4 +1,4 @@
-import { cityById, type CityIndex, createCityIndex, nearestCity, searchCities } from './cities';
+import { type CityIndex, createCityIndex, nearestCity, searchCities } from './cities';
 import assetUrl from './cities.bin?url';
 import type { CityRequest, CityResponse } from './client';
 
@@ -31,9 +31,7 @@ scope.onmessage = async ({ data }) => {
     const result =
       data.type === 'search'
         ? searchCities(index, data.query, data.limit)
-        : data.type === 'nearest'
-          ? nearestCity(index, data.lat, data.lon, data.maxKm)
-          : cityById(index, data.cityId);
+        : nearestCity(index, data.lat, data.lon, data.maxKm);
     scope.postMessage({ id: data.id, result });
   } catch (error) {
     scope.postMessage({ id: data.id, error: error instanceof Error ? error.message : String(error) });

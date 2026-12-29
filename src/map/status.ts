@@ -1,9 +1,6 @@
 import { MAX_COUNTDOWN_MS, searchCache, type SolarOptions } from '../app/today';
 import type { Location } from '../app/types';
-import { type LightPhase, lightPhaseForElevation, nextEvents, sunPosition } from '../engine';
-
-/** Elevation above which the Sun counts as up (the standard sunrise threshold). */
-const SUN_UP_ELEVATION = -0.833;
+import { HORIZON_ELEVATION, type LightPhase, lightPhaseForElevation, nextEvents, sunPosition } from '../engine';
 
 /** The next thing to happen to the Sun at a place: a sunrise or a sunset, or none within a day and a half. */
 export type NextSun =
@@ -25,7 +22,7 @@ export function placeStatus(
   const next: NextSun =
     found && found.time - timeMs <= MAX_COUNTDOWN_MS
       ? { kind: found.type as 'sunrise' | 'sunset', time: found.time }
-      : { kind: elevation >= SUN_UP_ELEVATION ? 'midnightSun' : 'polarNight' };
+      : { kind: elevation >= HORIZON_ELEVATION ? 'midnightSun' : 'polarNight' };
   return { phase: lightPhaseForElevation(elevation), next };
 }
 

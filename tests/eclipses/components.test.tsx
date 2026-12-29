@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { settingsStore } from '../../src/app/settings';
 import { defaultSettings, type Location } from '../../src/app/types';
+import { visibleMaximum } from '../../src/eclipse';
 import { eclipseId, getCatalog } from '../../src/eclipses/catalog';
 import { EclipseDetail } from '../../src/eclipses/EclipseDetail';
 import { buildRows, EclipseList } from '../../src/eclipses/EclipseList';
@@ -82,8 +83,8 @@ describe('list model', () => {
     expect(visible.every((row) => row.circumstances?.visible)).toBe(true);
     for (const type of ['total', 'annular', 'partial'] as const) {
       const rows = buildRows(type, true, tarifa, NOW);
-      expect(rows.every((row) => row.circumstances.kind === type)).toBe(true);
-      expect(rows.length).toBe(visible.filter((row) => row.circumstances.kind === type).length);
+      expect(rows.every((row) => visibleMaximum(row.circumstances).kind === type)).toBe(true);
+      expect(rows.length).toBe(visible.filter((row) => visibleMaximum(row.circumstances).kind === type).length);
     }
     // 2005-style hybrids: the local kind decides, so a hybrid seen as annular is not under Total.
     const hybridSeen = visible.filter((row) => row.entry.category === 'hybrid' && row.circumstances.kind === 'annular');
@@ -94,10 +95,19 @@ describe('list model', () => {
   });
 
   it('hides an eclipse once it is over but keeps one in progress today', () => {
-    const during = Date.parse('2027-08-02T10:30:00Z');
+    const during = Date.parse('2027-08-02T09:30:00Z');
     expect(buildRows('all', false, tarifa, during).map((r) => eclipseId(r.entry.record))).toContain('2027-08-02');
-    const after = Date.parse('2027-08-02T14:00:00Z');
+    const after = Date.parse('2027-08-02T15:00:00Z');
     expect(buildRows('all', false, tarifa, after).map((r) => eclipseId(r.entry.record))).not.toContain('2027-08-02');
+  });
+
+  it('counts a visible eclipse as past from its last local contact', () => {
+    // Over in Tarifa, within 4 hours of the global maximum.
+    const over = Date.parse('2027-08-02T12:00:00Z');
+    expect(buildRows('all', false, tarifa, over).map((r) => eclipseId(r.entry.record))).not.toContain('2027-08-02');
+    const withPast = buildRows('all', false, tarifa, over, true);
+    expect(withPast.find((r) => eclipseId(r.entry.record) === '2027-08-02').past).toBe(true);
+    expect(eclipseId(withPast.find((r) => !r.past).entry.record)).not.toBe('2027-08-02');
   });
 });
 
@@ -149,6 +159,27 @@ describe('EclipseList', () => {
     expect(radios().map((r) => r.textContent)).toEqual(['Tutte', 'Totali', 'Anulari', 'Parziali']);
     expect(visibleSwitch().textContent).toBe('Visibili qui');
     expect(text()).not.toContain('Saros');
+  });
+});
+
+describe('EclipseList past and dates', () => {
+  it('adds the past eclipses above the next one on demand', async () => {
+    await show(<EclipseList location={tarifa} />);
+    const upcoming = container.querySelectorAll('.eclipse-row').length;
+    await act(async () => [...container.querySelectorAll<HTMLElement>('.eclipse-filters [role=switch]')][1].click());
+    const rows = [...container.querySelectorAll('.eclipse-item')];
+    const next = rows.findIndex((row) => row.hasAttribute('data-next'));
+    expect(rows.length).toBe(upcoming + next);
+    expect(rows[next].textContent).toContain('6 February 2027');
+    expect(rows[0].textContent).toContain('years ago');
+    expect(rows[next - 1].textContent).toMatch(/\d+ days ago/);
+  });
+
+  it('shows the date of the local maximum, not the catalog one', async () => {
+    const anchorage = { ...tarifa, latitude: 61.22, longitude: -149.9, timezone: 'America/Anchorage' };
+    await show(<EclipseList location={anchorage} />);
+    expect(text()).toContain('11 June 2029');
+    expect(text()).not.toContain('12 June 2029');
   });
 });
 
@@ -296,5 +327,36 @@ describe('EclipseTile', () => {
     expect(location.hash).toBe('#eclipses');
     await act(async () => container.querySelector<HTMLElement>('.eclipse-tile-body').click());
     expect(location.hash).toBe('#eclipses/2027-02-06');
+  });
+});
+
+describe('Sun below the horizon', () => {
+  const hidden: Location = { ...tarifa, name: 'Ocean', latitude: -16, longitude: 100, timezone: 'UTC' };
+
+  it('lists what is seen at sunset, not the geometric maximum', async () => {
+    await show(<EclipseList location={milan} />);
+    const row = [...container.querySelectorAll('.eclipse-row')].find((r) => r.textContent.includes('26 January 2028'));
+    expect(row.textContent).toMatch(/visible, partial · \d\d\.\d% at sunset/);
+    expect(buildRows('total', true, hidden, NOW).map((r) => eclipseId(r.entry.record))).not.toContain('2027-08-02');
+    expect(buildRows('partial', true, hidden, NOW).map((r) => eclipseId(r.entry.record))).toContain('2027-08-02');
+  });
+
+  it('explains a hidden totality in the detail, without the advice to remove the filter', async () => {
+    await show(<EclipseDetail id="2027-08-02" location={hidden} />);
+    expect(text()).toContain('Seen from herePartial');
+    expect(text()).toContain('Here totality happens with the Sun below the horizon');
+    expect(text()).toContain('The maximum (100.0%) happens with the Sun below the horizon.');
+    expect(text()).toContain('At sunset');
+    expect(text()).not.toContain('No central phase here');
+    expect(container.querySelector('.eclipse-safety').textContent).not.toContain('Only during totality');
+  });
+
+  it('says so on the tile instead of a growing percentage', async () => {
+    // Milan, after sunset and before the last contact.
+    vi.setSystemTime(Date.parse('2028-01-26T16:50:00Z'));
+    await show(<EclipseTile location={milan} />);
+    expect(text()).toContain('Sun below the horizon');
+    expect(text()).not.toContain('In progress');
+    expect(container.querySelector('.eclipse-card-live')).toBeNull();
   });
 });

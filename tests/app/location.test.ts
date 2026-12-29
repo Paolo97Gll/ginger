@@ -69,6 +69,18 @@ describe('LocationStore', () => {
     expect(store.state.location.source).toBe('custom');
   });
 
+  it('shows the GPS place even when the device storage is full', async () => {
+    const storage = memoryStorage();
+    storage.setItem = () => {
+      throw new Error('QuotaExceededError');
+    };
+    const { store, fix } = makeStore(storage);
+    store.startGps();
+    fix(45.46, 9.19);
+    await flush();
+    expect(store.state).toMatchObject({ gps: 'active', location: { name: 'Milan', source: 'gps' } });
+  });
+
   it('does not touch the geolocation until started by a gesture', () => {
     const { spy } = makeStore();
     expect(spy.watchPosition).not.toHaveBeenCalled();
@@ -108,13 +120,8 @@ describe('LocationStore', () => {
     expect(store.state.accuracy).toBeUndefined();
   });
 
-  it('shows no accuracy for a city place, when stopped, or from a previous session', async () => {
+  it('shows no accuracy for a city place or from a previous session', async () => {
     const { store, fix } = makeStore();
-    store.startGps();
-    fix(45.47, 9.2);
-    await flush();
-    store.stopGps();
-    expect(store.state.accuracy).toBeUndefined();
     store.startGps();
     fix(45.47, 9.2);
     await flush();
@@ -164,6 +171,18 @@ describe('LocationStore', () => {
     expect(store.state.location.latitude).toBe(45.015);
     expect(distanceMetres(45, 9, 45.005, 9)).toBeLessThan(MOVE_THRESHOLD_M);
     expect(distanceMetres(45, 9, 45.015, 9)).toBeGreaterThan(MOVE_THRESHOLD_M);
+  });
+
+  it('drops a pending lookup when a later fix is back at the shown place', async () => {
+    const { store, fix } = makeStore();
+    store.startGps();
+    fix(45.0, 9.0);
+    await flush();
+    const first = store.state.location;
+    fix(45.015, 9.0);
+    fix(45.0, 9.0);
+    await flush();
+    expect(store.state.location).toBe(first);
   });
 
   it('reports denied and unavailable positions', () => {
@@ -242,6 +261,16 @@ describe('LocationStore', () => {
   });
 
   describe('resume at launch', () => {
+    const gpsPlace = JSON.stringify({ name: '', latitude: 1, longitude: 2, timezone: 'Europe/Rome', source: 'gps' });
+
+    it('is locating from the start for a granted GPS place, and off again when it must ask', async () => {
+      vi.stubGlobal('navigator', { permissions: { query: async () => ({ state: 'prompt' }) } });
+      const { store } = makeStore(memoryStorage({ 'ginger.gpsGranted': '1', 'ginger.location': gpsPlace }));
+      expect(store.state.gps).toBe('locating');
+      await store.resumeGps();
+      expect(store.state.gps).toBe('off');
+    });
+
     it('does nothing without a previous grant', async () => {
       const { store, spy } = makeStore();
       await store.resumeGps();
@@ -277,5 +306,23 @@ describe('LocationStore', () => {
       await store.resumeGps();
       expect(spy.watchPosition).toHaveBeenCalledTimes(1);
     });
+
+    for (const outcome of ['resolves', 'throws']) {
+      it(`leaves a place chosen while the permission query is pending (${outcome})`, async () => {
+        let settle: () => void;
+        const query = () =>
+          new Promise((resolve, reject) => {
+            settle = () => (outcome === 'throws' ? reject(new Error('no')) : resolve({ state: 'granted' }));
+          });
+        vi.stubGlobal('navigator', { permissions: { query } });
+        const { store, spy } = makeStore(memoryStorage({ 'ginger.gpsGranted': '1' }));
+        const resumed = store.resumeGps();
+        store.selectPlace({ name: '', latitude: 10, longitude: 20, timezone: 'Africa/Cairo', source: 'custom' });
+        settle();
+        await resumed;
+        expect(spy.watchPosition).not.toHaveBeenCalled();
+        expect(store.state).toMatchObject({ gps: 'off', location: { source: 'custom' } });
+      });
+    }
   });
 });

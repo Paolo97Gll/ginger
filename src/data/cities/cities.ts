@@ -1,3 +1,4 @@
+import { haversineKm } from '../../engine/geo';
 import { normalizeText } from './normalize';
 
 /** A city of the offline dataset (GeoNames cities15000). */
@@ -65,12 +66,10 @@ export interface CityIndex {
   readonly italianKeys: string[];
   /** Unit vectors (x, y, z per city) for the nearest-city scan. */
   readonly vectors: Float64Array;
-  readonly indexById: Map<number, number>;
 }
 
 const MAGIC = 'GCT1';
 const NO_ELEVATION = -32768;
-const EARTH_RADIUS_KM = 6371.0088;
 const DEFAULT_NEAREST_KM = 50;
 /** Words that the user may be typing on the way to a folded "Saint" word, with what they fold to. */
 const SAINT_PREFIXES: [string, string[]][] = [
@@ -117,7 +116,6 @@ export function createCityIndex(buffer: ArrayBuffer): CityIndex {
   const asciiKeys = new Array<string>(n);
   const italianKeys = new Array<string>(n);
   const vectors = new Float64Array(3 * n);
-  const indexById = new Map<number, number>();
   for (let i = 0; i < n; i++) {
     keys[i] = normalizeText(names[i]);
     asciiKeys[i] = asciiNames[i] ? normalizeText(asciiNames[i]) : '';
@@ -128,7 +126,6 @@ export function createCityIndex(buffer: ArrayBuffer): CityIndex {
     vectors[3 * i] = Math.cos(lat) * Math.cos(lon);
     vectors[3 * i + 1] = Math.cos(lat) * Math.sin(lon);
     vectors[3 * i + 2] = Math.sin(lat);
-    indexById.set(ids[i], i);
   }
   return {
     info: {
@@ -158,7 +155,6 @@ export function createCityIndex(buffer: ArrayBuffer): CityIndex {
     asciiKeys,
     italianKeys,
     vectors,
-    indexById,
   };
 }
 
@@ -177,21 +173,6 @@ function cityAt(index: CityIndex, i: number): City {
     timezone: index.timezones[index.timezoneIndexes[i]],
     population: index.populations[i],
   };
-}
-
-/** Returns the city with the given GeoNames identifier, or null. */
-export function cityById(index: CityIndex, id: number): City | null {
-  const i = index.indexById.get(id);
-  return i === undefined ? null : cityAt(index, i);
-}
-
-/** Great-circle distance in kilometres (haversine formula). */
-export function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const rad = Math.PI / 180;
-  const dLat = (lat2 - lat1) * rad;
-  const dLon = (lon2 - lon1) * rad;
-  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) ** 2;
-  return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(a)));
 }
 
 /**

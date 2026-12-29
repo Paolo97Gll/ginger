@@ -1,3 +1,4 @@
+import type { VisibleMaximum } from '../eclipse';
 import type { LocalDate } from '../engine';
 import type { Translate } from '../format';
 import type { Language } from '../i18n';
@@ -45,20 +46,20 @@ export function formatDuration(totalSeconds: number): string {
 }
 
 /** Coarse span for countdowns, two units at most: "3 d 4 h", "2 h 13 min", "12 min 05 s", "9 s". */
-export function formatSpan(totalSeconds: number): string {
+export function formatSpan(totalSeconds: number, t: Translate): string {
   const seconds = Math.floor(Math.abs(totalSeconds));
   const d = Math.floor(seconds / 86400);
   const h = Math.floor(seconds / 3600) % 24;
   const m = Math.floor(seconds / 60) % 60;
   const s = seconds % 60;
-  if (d > 0) return `${d} d ${h} h`;
+  if (d > 0) return `${d} ${t('unit.day')} ${h} h`;
   if (h > 0) return `${h} h ${m} min`;
   if (m > 0) return `${m} min ${String(s).padStart(2, '0')} s`;
   return `${s} s`;
 }
 
 /** From this many days on a distance is told in whole years ("in 55 years") instead of days. */
-const YEARS_FROM_DAYS = 730;
+const YEARS_FROM_DAYS = 731;
 const DAYS_PER_YEAR = 365.25;
 
 /** Whole years of a distance in days when it is far enough to be told in years, else null. */
@@ -71,7 +72,7 @@ export function formatContactDelta(deltaMs: number, t: Translate): string {
   if (Math.abs(deltaMs) < 1000) return t('eclipse.now');
   const years = farYears(deltaMs / 86400000);
   if (years !== null) return t(deltaMs > 0 ? 'eclipse.inYears' : 'eclipse.yearsAgo').replace('{n}', String(years));
-  return t(deltaMs > 0 ? 'eclipse.in' : 'eclipse.ago').replace('{time}', formatSpan(deltaMs / 1000));
+  return t(deltaMs > 0 ? 'eclipse.in' : 'eclipse.ago').replace('{time}', formatSpan(deltaMs / 1000, t));
 }
 
 /** Magnitude with three decimals ("0.873"), with the decimal separator of the language. */
@@ -86,4 +87,11 @@ export function formatObscuration(obscuration: number, language: Language): stri
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   }).format(obscuration);
+}
+
+/** Obscuration seen from a place, saying when it is the one at sunset or sunrise ("37.0% at sunset"). */
+export function formatSeenObscuration(seen: VisibleMaximum, language: Language, t: Translate): string {
+  const value = formatObscuration(seen.obscuration, language);
+  if (!seen.at) return value;
+  return t(seen.at === 'sunset' ? 'eclipse.atSunset' : 'eclipse.atSunrise').replace('{value}', value);
 }

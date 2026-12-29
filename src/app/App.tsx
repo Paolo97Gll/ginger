@@ -1,11 +1,10 @@
 import { lazy, Suspense } from 'preact/compat';
 import { useEffect, useState } from 'preact/hooks';
 
-import Placeholder from '../components/Placeholder';
 import { TabBar } from '../components/TabBar';
 import { useT } from '../i18n';
-import type { TranslationKey } from '../i18n/en';
 import { navigate, parseHash } from './nav';
+import { ScreenBoundary } from './ScreenBoundary';
 import { TodayTab } from './TodayTab';
 
 // Heavy or secondary tabs are split into their own chunks.
@@ -31,29 +30,27 @@ export function App() {
     <div class="shell">
       <TabBar active={route.tab} onSelect={(id) => navigate(id)} />
       <main class="content">
-        <Suspense fallback={<p class="muted">{t('loading')}</p>}>
-          {route.tab === 'today' ? (
-            <TodayTab detail={route.detail} />
-          ) : route.tab === 'eclipses' ? (
-            <EclipsesTab route={route} />
-          ) : route.tab === 'map' ? (
-            route.eclipse ? (
-              <EclipseMap key={route.eclipse} id={route.eclipse} />
-            ) : (
-              <MapTab />
-            )
-          ) : route.tab === 'places' ? (
-            <PlacesTab />
-          ) : route.tab === 'settings' ? (
-            route.detail === 'credits' ? (
+        <ScreenBoundary route={route}>
+          <Suspense fallback={<p class="muted">{t('loading')}</p>}>
+            {route.tab === 'today' ? (
+              <TodayTab detail={route.detail} />
+            ) : route.tab === 'eclipses' ? (
+              <EclipsesTab route={route} />
+            ) : route.tab === 'map' ? (
+              route.eclipse ? (
+                <EclipseMap key={route.eclipse} id={route.eclipse} />
+              ) : (
+                <MapTab />
+              )
+            ) : route.tab === 'places' ? (
+              <PlacesTab />
+            ) : route.detail === 'credits' ? (
               <CreditsScreen />
             ) : (
               <SettingsTab />
-            )
-          ) : (
-            <Placeholder titleKey={`tab.${route.tab}` as TranslationKey} />
-          )}
-        </Suspense>
+            )}
+          </Suspense>
+        </ScreenBoundary>
       </main>
     </div>
   );

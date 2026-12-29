@@ -1,3 +1,4 @@
+import { parseLocation } from '../app/location';
 import type { Location } from '../app/types';
 import type { Camera } from './MapView';
 
@@ -22,21 +23,33 @@ export interface EclipseMapView {
   camera: Camera;
 }
 
+const POINT_KEY = 'ginger.eclipsePoint';
+
 let point: Location | null = null;
 let leftView: EclipseMapView | null = null;
 
 /**
  * Keeps the place whose eclipse detail is opened from the map (`#eclipses/<date>/point`). The current place of the app
- * is left alone; like the view of the map it is held in memory only.
+ * is left alone. The point survives a reload (session storage), the view of the map is held in memory only.
  */
 export function openEclipsePoint(view: EclipseMapView): void {
   point = view.selected;
   leftView = view;
+  try {
+    sessionStorage.setItem(POINT_KEY, JSON.stringify(point));
+  } catch {
+    // Storage blocked or full: the point stays in memory.
+  }
 }
 
-/** The place of the point detail, null after a reload. */
+/** The place of the point detail, null when none was tapped in this session. */
 export function eclipsePoint(): Location | null {
-  return point;
+  if (point) return point;
+  try {
+    return parseLocation(JSON.parse(sessionStorage.getItem(POINT_KEY)));
+  } catch {
+    return null;
+  }
 }
 
 /** The view to restore on returning to the map of an eclipse; served once. */

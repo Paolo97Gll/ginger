@@ -49,7 +49,10 @@ export class WakeLockKeeper {
       }
       this.#sentinel = sentinel;
       sentinel.addEventListener('release', () => {
-        if (this.#sentinel === sentinel) this.#sentinel = undefined;
+        if (this.#sentinel !== sentinel) return;
+        this.#sentinel = undefined;
+        // Dropped by the browser under a visible page (low battery): the screen is no longer kept on.
+        if (!document.hidden) this.#onChange('denied');
       });
       this.#onChange('active');
     } catch {

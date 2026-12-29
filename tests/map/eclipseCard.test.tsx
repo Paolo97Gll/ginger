@@ -4,8 +4,9 @@ import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { Location } from '../../src/app/types';
-import { eclipsePath } from '../../src/eclipse';
+import { eclipsePath, visibleMaximum } from '../../src/eclipse';
 import { findEntry, getCatalog } from '../../src/eclipses/catalog';
+import { formatObscuration } from '../../src/eclipses/format';
 import { I18nProvider, type Language } from '../../src/i18n';
 import { EclipseCard } from '../../src/map/EclipseCard';
 
@@ -55,7 +56,9 @@ describe('EclipseCard of a partial eclipse', () => {
     expect(text).not.toContain('Magnitude');
   });
 
-  it('says that the value is the one with the Sun up when the maximum is after sunset', async () => {
-    expect(await show(rome, 'it')).toMatch(/Oscuramento[\d,]+%con il Sole sopra l’orizzonte/);
+  it('shows the value at sunset, the same as the detail, when the maximum is after sunset', async () => {
+    const entry = findEntry(getCatalog(), '2026-08-12');
+    const seen = visibleMaximum(getCatalog().circumstances(entry.index, rome));
+    expect(await show(rome, 'it')).toContain(`Oscuramento${formatObscuration(seen.obscuration, 'it')}Al tramonto`);
   });
 });

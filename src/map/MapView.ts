@@ -111,7 +111,7 @@ export class MapView {
   readonly #map: MapLibre;
   readonly #darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
   readonly #resize: ResizeObserver;
-  #pins: Marker[] = [];
+  readonly #pins = new Map<string, { marker: Marker; pin: MapPin }>();
   #language: Language;
   #time: number;
   #frame = 0;
@@ -218,33 +218,70 @@ export class MapView {
     this.#restyle();
   }
 
-  /** Replaces the pins. */
+  /**
+   * Shows these pins. A marker that stays is updated in place, so that it keeps the keyboard focus: favorites are
+   * matched by position (in list order when two coincide), the other kinds, one of each at most, by kind.
+   */
   setPins(pins: MapPin[]): void {
-    for (const marker of this.#pins) marker.remove();
-    this.#pins = pins.map((pin) => {
-      const node = element(pin.onClick ? 'button' : 'div', `map-${pin.kind}`);
-      if (pin.kind === 'favorite') {
-        const dot = element('span', 'map-pin-dot');
-        dot.style.background = pin.color;
-        const label = element('span', 'map-pin-label');
-        label.append(element('span', 'map-pin-name', pin.name), element('span', 'map-pin-detail', pin.detail));
-        node.append(dot, label);
+    const seen = new Map<string, number>();
+    const keys = new Set<string>();
+    for (const pin of pins) {
+      const base = pin.kind === 'favorite' ? `${pin.longitude},${pin.latitude}` : pin.kind;
+      const nth = seen.get(base) ?? 0;
+      seen.set(base, nth + 1);
+      const key = `${base}#${nth}`;
+      keys.add(key);
+      let entry = this.#pins.get(key);
+      if (entry) {
+        entry.pin = pin;
+        entry.marker.setLngLat([pin.longitude, pin.latitude]);
+      } else {
+        entry = this.#addPin(pin);
+        this.#pins.set(key, entry);
       }
-      if (pin.onClick) {
-        node.addEventListener('click', (event) => {
-          event.stopPropagation();
-          pin.onClick();
-        });
-      }
-      // The teardrop of a chosen place points at it with its tip.
-      const anchor = pin.kind === 'place' ? 'bottom' : 'center';
-      const marker = new Marker({ element: node, anchor, opacityWhenCovered: '0' })
-        .setLngLat([pin.longitude, pin.latitude])
-        .addTo(this.#map);
-      // MapLibre gives every marker a generic label.
-      if (pin.name) node.setAttribute('aria-label', pin.detail ? `${pin.name}, ${pin.detail}` : pin.name);
-      return marker;
-    });
+      this.#fillPin(entry.marker.getElement(), pin);
+    }
+    for (const [key, { marker }] of this.#pins) {
+      if (keys.has(key)) continue;
+      marker.remove();
+      this.#pins.delete(key);
+    }
+  }
+
+  #addPin(pin: MapPin): { marker: Marker; pin: MapPin } {
+    const node = element(pin.onClick ? 'button' : 'div', `map-${pin.kind}`);
+    if (pin.kind === 'favorite') {
+      const label = element('span', 'map-pin-label');
+      label.append(element('span', 'map-pin-name'), element('span', 'map-pin-detail'));
+      node.append(element('span', 'map-pin-dot'), label);
+    }
+    // Stacking by kind, not by DOM order (markers are never moved): the current place stays above a favorite added
+    // later at the same spot. Not above 2, the z-index of the map controls.
+    else node.style.zIndex = pin.kind === 'selected' ? '2' : '1';
+    // The teardrop of a chosen place points at it with its tip.
+    const anchor = pin.kind === 'place' ? 'bottom' : 'center';
+    const marker = new Marker({ element: node, anchor, opacityWhenCovered: '0' })
+      .setLngLat([pin.longitude, pin.latitude])
+      .addTo(this.#map);
+    const entry = { marker, pin };
+    if (pin.onClick) {
+      node.addEventListener('click', (event) => {
+        event.stopPropagation();
+        entry.pin.onClick?.();
+      });
+    }
+    return entry;
+  }
+
+  /** Writes what can change on a marker. */
+  #fillPin(node: HTMLElement, pin: MapPin): void {
+    if (pin.kind === 'favorite') {
+      node.querySelector<HTMLElement>('.map-pin-dot').style.background = pin.color;
+      node.querySelector('.map-pin-name').textContent = pin.name;
+      node.querySelector('.map-pin-detail').textContent = pin.detail;
+    }
+    // MapLibre gives every marker a generic label.
+    if (pin.name) node.setAttribute('aria-label', pin.detail ? `${pin.name}, ${pin.detail}` : pin.name);
   }
 
   /** Moves the centre of the map up by half of `bottom` pixels (to keep the crosshair above a panel). */

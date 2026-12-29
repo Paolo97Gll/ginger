@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useMemo } from 'preact/hooks';
 
+import { AddFavoriteActions } from '../app/AddFavoriteActions';
 import { useMagneticDeclination } from '../app/declination';
 import { favoritesStore, useFavorites } from '../app/favorites';
 import { locationStore } from '../app/location';
@@ -7,6 +8,7 @@ import { navigate } from '../app/nav';
 import { useSettings } from '../app/settings';
 import { absenceOf, eventsFor, lightLeftAt, sunAt } from '../app/today';
 import type { Location } from '../app/types';
+import { useAddFavorite } from '../app/useAddFavorite';
 import { icons } from '../components/Icons';
 import { MagneticNotice } from '../components/MagneticNotice';
 import { type EventResult, lightPhaseForElevation, localDateOf, utcOffsetMs } from '../engine';
@@ -44,7 +46,7 @@ export function PointCard(props: { place: Location; instant: number; onClose: ()
   const settings = useSettings();
   const favorites = useFavorites();
   const { place, instant } = props;
-  const [duplicate, setDuplicate] = useState<Location | null>(null);
+  const favorite = useAddFavorite();
   const magneticNorth = useMagneticDeclination(place, settings.north, instant);
   const zone = place.timezone;
   const options = { elevationCorrection: settings.elevationCorrection };
@@ -55,17 +57,8 @@ export function PointCard(props: { place: Location; instant: number; onClose: ()
   const left = useMemo(() => lightLeftAt(place, instant, options), [place, instant, settings.elevationCorrection]);
   const azimuth = (degrees: number) => formatAzimuth(azimuthFor(degrees, magneticNorth.degrees));
   const absence = absenceOf(day.events.sunrise, day.events.sunset);
-  const saved = favorites.includes(place);
-
-  function add(force: boolean) {
-    const near = favoritesStore.findNear(place);
-    if (near && !force) {
-      setDuplicate(near);
-      return;
-    }
-    favoritesStore.add(place);
-    setDuplicate(null);
-  }
+  // By coordinates: a saved GPS place is stored as a copy.
+  const saved = favorites.some((f) => f.latitude === place.latitude && f.longitude === place.longitude);
 
   function open() {
     locationStore.selectPlace(place);
@@ -136,33 +129,20 @@ export function PointCard(props: { place: Location; instant: number; onClose: ()
         </div>
       </div>
       <MagneticNotice show={magneticNorth.fallback} />
-      {duplicate && (
+      {!favoritesStore.saved && (
         <p class="notice" role="status">
-          {t('places.duplicate').replace('{name}', formatPlaceTitle(duplicate, language, t))}
+          {t('places.saveFailed')}
         </p>
       )}
-      <div class="map-actions">
-        {duplicate ? (
-          <>
-            <button class="btn btn-primary" onClick={() => add(true)}>
-              {t('places.addAnyway')}
-            </button>
-            <button class="btn btn-secondary" onClick={() => setDuplicate(null)}>
-              {t('places.cancel')}
-            </button>
-          </>
-        ) : (
-          <>
-            <button class="btn btn-primary" onClick={open}>
-              {t('map.openToday')}
-            </button>
-            <button class="btn btn-secondary" disabled={saved} onClick={() => add(false)}>
-              {icons.star}
-              {t(saved ? 'map.inFavorites' : 'places.favorites')}
-            </button>
-          </>
-        )}
-      </div>
+      <AddFavoriteActions favorite={favorite} class="map-actions">
+        <button class="btn btn-primary" onClick={open}>
+          {t('map.openToday')}
+        </button>
+        <button class="btn btn-secondary" disabled={saved} onClick={() => favorite.add(place)}>
+          {icons.star}
+          {t(saved ? 'map.inFavorites' : 'places.favorites')}
+        </button>
+      </AddFavoriteActions>
     </section>
   );
 }

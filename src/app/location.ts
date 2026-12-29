@@ -1,7 +1,9 @@
 import type { City } from '../data/cities/cities';
 import { isValidTimeZone } from '../engine';
+import { haversineKm } from '../engine/geo';
 import { nearestCity } from './cities';
-import { deviceStorage } from './storage';
+import { placeAt } from './coordinates';
+import { deviceStorage, trySave } from './storage';
 import { Store, useStore } from './store';
 import type { Location } from './types';
 
@@ -9,9 +11,6 @@ const LOCATION_KEY = 'ginger.location';
 const GPS_KEY = 'ginger.gpsGranted';
 /** A GPS fix replaces the place only when it moved more than this (avoids recomputing for jitter). */
 export const MOVE_THRESHOLD_M = 1000;
-/** Radius used to name a GPS place after the nearest city, and to borrow its elevation. */
-const NEAREST_CITY_KM = 50;
-const EARTH_RADIUS_M = 6_371_008.8;
 
 /** Why the GPS is not delivering a position. */
 export type GpsStatus = 'off' | 'locating' | 'active' | 'denied' | 'unavailable' | 'error';
@@ -33,13 +32,8 @@ export interface LocationDeps {
 }
 
 /** Great-circle distance in metres. */
-export function distanceMetres(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const rad = Math.PI / 180;
-  const a =
-    Math.sin(((lat2 - lat1) * rad) / 2) ** 2 +
-    Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(((lon2 - lon1) * rad) / 2) ** 2;
-  return 2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(a)));
-}
+export const distanceMetres = (lat1: number, lon1: number, lat2: number, lon2: number): number =>
+  haversineKm(lat1, lon1, lat2, lon2) * 1000;
 
 /** The place of a dataset city. */
 export function cityPlace(city: City): Location {
@@ -83,7 +77,10 @@ export class LocationStore extends Store<LocationState> {
 
   constructor(deps: LocationDeps = {}) {
     const storage = deps.storage ?? deviceStorage();
-    super({ location: LocationStore.#load(storage), gps: 'off' });
+    const location = LocationStore.#load(storage);
+    // `locating` until resumeGps has run, so a GPS place is not announced as stale at launch.
+    const resuming = location?.source === 'gps' && storage.getItem(GPS_KEY) === '1';
+    super({ location, gps: resuming ? 'locating' : 'off' });
     this.#deps = {
       storage,
       geolocation: deps.geolocation ?? (() => (typeof navigator === 'undefined' ? undefined : navigator.geolocation)),
@@ -111,14 +108,19 @@ export class LocationStore extends Store<LocationState> {
   /** Restarts the GPS at launch if the user granted it earlier; never prompts when the permission is not granted. */
   async resumeGps(): Promise<void> {
     if (this.#deps.storage.getItem(GPS_KEY) !== '1') return;
+    let status: PermissionStatus | undefined;
     try {
-      const status = await navigator.permissions?.query({ name: 'geolocation' });
-      if (status && status.state !== 'granted') {
-        if (status.state === 'denied') this.set({ ...this.state, gps: 'denied' });
-        return;
-      }
+      status = await navigator.permissions?.query({ name: 'geolocation' });
     } catch {
       // Permissions API not available for geolocation: try anyway, errors fall back to the gesture state.
+    }
+    // The user chose a place while the query was pending.
+    if (this.#deps.storage.getItem(GPS_KEY) !== '1') return;
+    if (status && status.state !== 'granted') {
+      if (status.state === 'denied') this.set({ ...this.state, gps: 'denied' });
+      // Waiting for a gesture, unless a watch is already running.
+      else if (this.#watchId === undefined) this.set({ ...this.state, gps: 'off' });
+      return;
     }
     this.startGps();
   }
@@ -140,58 +142,33 @@ export class LocationStore extends Store<LocationState> {
     this.#publish(place, 'off');
   }
 
-  /** Stops the GPS watch (listeners are removed; nothing keeps running). */
-  stopGps(): void {
-    this.#stopWatch();
-    this.set({ location: this.state.location, gps: 'off' });
-  }
-
   async #onPosition(position: GeolocationPosition): Promise<void> {
     const { latitude, longitude, altitude } = position.coords;
     const accuracy = Number.isFinite(position.coords.accuracy) ? position.coords.accuracy : undefined;
-    this.#deps.storage.setItem(GPS_KEY, '1');
+    trySave(this.#deps.storage, GPS_KEY, '1');
     const current = this.state.location;
     const moved =
       !current ||
       current.source !== 'gps' ||
       distanceMetres(current.latitude, current.longitude, latitude, longitude) > MOVE_THRESHOLD_M;
     if (!moved) {
+      // Back at the shown place: a lookup still pending for a farther fix is obsolete.
+      this.#token++;
       if (this.state.gps !== 'active' || this.state.accuracy !== accuracy)
         this.set({ ...this.state, gps: 'active', accuracy });
       return;
     }
     const token = ++this.#token;
-    let timezone: string;
-    let nearest: { city: City } | null;
+    let place: Location;
     try {
-      [timezone, nearest] = await Promise.all([
-        this.#deps.timezoneAt(latitude, longitude),
-        this.#deps.nearestCity(latitude, longitude, NEAREST_CITY_KM).catch((): null => null),
-      ]);
+      place = await placeAt({ latitude, longitude }, '', this.#deps);
     } catch {
       if (token === this.#token) this.set({ ...this.state, gps: 'error' });
       return;
     }
     if (token !== this.#token) return;
-    if (!isValidTimeZone(timezone)) {
-      this.set({ ...this.state, gps: 'error' });
-      return;
-    }
-    const elevation =
-      Number.isFinite(altitude) && altitude !== null ? altitude : (nearest?.city.elevation ?? undefined);
-    this.#publish(
-      {
-        name: nearest ? nearest.city.name : '',
-        nameIt: nearest?.city.nameIt ?? undefined,
-        latitude,
-        longitude,
-        elevation,
-        timezone,
-        source: 'gps',
-      },
-      'active',
-      accuracy,
-    );
+    const elevation = Number.isFinite(altitude) ? altitude : place.elevation;
+    this.#publish({ ...place, elevation, source: 'gps' }, 'active', accuracy);
   }
 
   #onError(error: GeolocationPositionError): void {
@@ -211,7 +188,7 @@ export class LocationStore extends Store<LocationState> {
   }
 
   #publish(location: Location, gps: GpsStatus, accuracy?: number): void {
-    this.#deps.storage.setItem(LOCATION_KEY, JSON.stringify(location));
+    trySave(this.#deps.storage, LOCATION_KEY, JSON.stringify(location));
     this.set({ location, gps, accuracy });
   }
 

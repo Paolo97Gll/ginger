@@ -1,5 +1,6 @@
 // The offline world map: downloaded in the background from app startup, kept in Cache Storage. No MapLibre imports
 // here: this module is part of the entry bundle.
+import { deviceStorage } from '../app/storage';
 import { Store } from '../app/store';
 
 /** Folder of the map files (built by `pnpm map`, not part of the precache). */
@@ -7,8 +8,11 @@ const BASE = '/map/';
 const MANIFEST = `${BASE}manifest.json`;
 /** Stored copy of the manifest of the map that is complete on the device. */
 const INSTALLED = `${BASE}installed.json`;
-const FIRST_RETRY_MS = 30_000;
-const LAST_RETRY_MS = 300_000;
+/** Device storage record of a failed download: nothing is retried until a manual start. */
+const FAILURE_KEY = 'ginger.mapDownload';
+
+/** `new`: to be told to the user; `closed`: the banner was dismissed. */
+type Failure = 'new' | 'closed' | null;
 
 interface MapFile {
   file: string;
@@ -32,9 +36,11 @@ export interface OfflineArchive {
 }
 
 export interface OfflineMapState {
-  /** `unavailable`: the server has no map (or the browser cannot keep it); `waiting`: interrupted, will retry. */
-  status: 'idle' | 'unavailable' | 'downloading' | 'waiting' | 'ready';
-  /** Bytes of the download in progress or interrupted. */
+  /** `unavailable`: the server has no map (or the browser cannot keep it). */
+  status: 'idle' | 'unavailable' | 'downloading' | 'ready';
+  /** The last download attempt failed. */
+  failure: Failure;
+  /** Bytes of the download in progress. */
   done: number;
   total: number;
   /** The last complete map, also while a newer one is being downloaded. */
@@ -91,25 +97,32 @@ function isManifest(value: unknown): value is MapManifest {
 /** Downloads the offline map, resuming from the chunks already stored, and tells how far it is. */
 export class OfflineMapStore extends Store<OfflineMapState> {
   readonly #storage: MapStorage | null;
+  readonly #record: Storage;
   #running = false;
-  #retry: ReturnType<typeof setTimeout> | undefined;
-  #delay = FIRST_RETRY_MS;
+  /** The page is being closed or reloaded: errors from here on are not failures. */
+  #leaving = false;
 
-  constructor(storage: MapStorage | null) {
-    super({ status: 'idle', done: 0, total: 0, archive: null });
+  constructor(storage: MapStorage | null, record: Storage = deviceStorage()) {
+    const stored = record.getItem(FAILURE_KEY);
+    super({
+      status: 'idle',
+      done: 0,
+      total: 0,
+      archive: null,
+      failure: stored === 'new' || stored === 'closed' ? stored : null,
+    });
     this.#storage = storage;
+    this.#record = record;
   }
 
-  /** Loads the map already on the device, then downloads what is missing; tries again when the network returns. */
+  /** Loads the map already on the device, then downloads what is missing (unless an earlier attempt failed). */
   async start(): Promise<void> {
     if (!this.#storage) {
       this.#update({ status: 'unavailable' });
       return;
     }
-    window.addEventListener('online', () => void this.sync());
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && this.state.status === 'waiting') void this.sync();
-    });
+    window.addEventListener('pagehide', () => (this.#leaving = true));
+    window.addEventListener('pageshow', () => (this.#leaving = false));
     try {
       const installed = await this.#storage.get(INSTALLED);
       const manifest: unknown = installed && JSON.parse(await installed.text());
@@ -123,21 +136,38 @@ export class OfflineMapStore extends Store<OfflineMapState> {
     await this.sync();
   }
 
-  /** Compares the map on the device with the one on the server and downloads the missing files. */
-  async sync(): Promise<void> {
-    if (this.#running || !this.#storage) return;
+  /**
+   * Compares the map on the device with the one on the server and downloads the missing files. After a failed download
+   * only a `manual` call does anything.
+   */
+  async sync(manual = false): Promise<void> {
+    if (this.#running || !this.#storage || (this.state.failure && !manual)) return;
     this.#running = true;
-    clearTimeout(this.#retry);
+    if (manual) this.#setFailure(null);
     try {
       await this.#download();
-      this.#delay = FIRST_RETRY_MS;
     } catch {
-      // With a complete map and no newer one known, there is nothing to show as paused.
-      this.#update({ status: this.state.archive && !this.state.total ? 'ready' : 'waiting' });
-      this.#retry = setTimeout(() => void this.sync(), this.#delay);
-      this.#delay = Math.min(LAST_RETRY_MS, this.#delay * 2);
+      // A manifest check that fails at startup downloaded nothing: the next start checks again.
+      const failed = !this.#leaving && (manual || this.state.status === 'downloading');
+      this.#update({ status: this.state.archive ? 'ready' : 'idle', done: 0, total: 0 });
+      if (failed) this.#setFailure('new');
     } finally {
       this.#running = false;
+    }
+  }
+
+  /** Closes the failure banner until the next failure. */
+  dismissFailure(): void {
+    this.#setFailure('closed');
+  }
+
+  #setFailure(failure: Failure): void {
+    this.#update({ failure });
+    try {
+      if (failure) this.#record.setItem(FAILURE_KEY, failure);
+      else this.#record.removeItem(FAILURE_KEY);
+    } catch {
+      // Device storage full: the failure is remembered for this session only.
     }
   }
 

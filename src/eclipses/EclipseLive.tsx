@@ -4,19 +4,29 @@ import './sky/sky.css';
 import { useEffect, useMemo } from 'preact/hooks';
 
 import { useNow } from '../app/clock';
+import { GpsNotice, isGpsStale } from '../app/GpsNotice';
+import { useLocationState } from '../app/location';
 import { useSettings } from '../app/settings';
 import { settingsStore } from '../app/settings';
 import type { Location } from '../app/types';
 import { Toggle } from '../components/Controls';
 import { icons } from '../components/Icons';
 import { Cell, Value } from '../components/Value';
-import { type ContactType, type EclipseCircumstances, eclipseSkyAt, eclipseStateAt } from '../eclipse';
-import { EM_DASH, formatPlaceTitle, formatSignedDegrees, formatTime } from '../format';
+import {
+  CONTACT_ORDER,
+  type ContactType,
+  type EclipseCircumstances,
+  eclipseSkyAt,
+  eclipseStateAt,
+  visibleMaximum,
+} from '../eclipse';
+import { EM_DASH, formatPlaceLine, formatPlaceTitle, formatSignedDegrees, formatTime } from '../format';
 import { useLanguage, useT } from '../i18n';
 import type { TranslationKey } from '../i18n/en';
-import { Beeper } from './live/beeper';
+import { formatMagnitude, formatObscuration } from './format';
+import { beeper } from './live/beeper';
 import { CueScheduler } from './live/cues';
-import { differentDeviceZone, formatDistance, formatMagnitude, formatObscuration, timeZoneName } from './live/format';
+import { differentDeviceZone, formatDistance, timeZoneName } from './live/format';
 import { useWakeLock } from './live/wakeLock';
 import { moonOffset } from './sky/layout';
 import { DiscView } from './sky/SkyView';
@@ -30,8 +40,6 @@ export interface EclipseLiveProps {
 
 /** Points of the Moon's track drawn on the enlarged view. */
 const TRACK_SAMPLES = 60;
-
-const CONTACTS: ContactType[] = ['c1', 'c2', 'max', 'c3', 'c4'];
 
 const CONTACT_LABELS: Record<ContactType, Record<'total' | 'annular', TranslationKey>> = {
   c1: { total: 'live.contact.c1', annular: 'live.contact.c1' },
@@ -49,8 +57,8 @@ export default function EclipseLive(props: EclipseLiveProps) {
   const now = useNow(1000);
   const settings = useSettings();
   const wakeLock = useWakeLock();
+  const stale = isGpsStale(location, useLocationState().gps);
   const scheduler = useMemo(() => new CueScheduler(circumstances), [circumstances]);
-  const beeper = useMemo(() => new Beeper(), []);
   // Where the Moon's centre goes across the Sun from C1 to C4: fixed for the eclipse, so computed once.
   const track = useMemo(() => {
     const first = circumstances.c1?.time ?? 0;
@@ -67,8 +75,8 @@ export default function EclipseLive(props: EclipseLiveProps) {
   useEffect(() => {
     if (!settings.eclipseSound) return;
     for (const cue of scheduler.poll(now)) beeper.play(cue);
-  }, [now, scheduler, beeper, settings.eclipseSound]);
-  useEffect(() => () => beeper.close(), [beeper]);
+  }, [now, scheduler, settings.eclipseSound]);
+  useEffect(() => () => beeper.close(), []);
 
   const state = eclipseStateAt(circumstances, now);
   const zone = location.timezone;
@@ -85,27 +93,31 @@ export default function EclipseLive(props: EclipseLiveProps) {
     central: central === 'annular' ? 'live.phase.annular' : 'live.phase.total',
     after: 'live.phase.after',
   };
+  // A totality that stays below the horizon never allows the filters off.
+  const seen = circumstances.visible ? visibleMaximum(circumstances).kind : 'none';
   const safetyKey: TranslationKey =
-    state.phase === 'central' && central === 'total'
+    state.phase === 'central' && seen === 'total'
       ? 'live.safety.totalNow'
-      : circumstances.kind === 'none'
-        ? 'live.safety.partial'
-        : `live.safety.${circumstances.kind}`;
+      : `live.safety.${seen === 'none' ? 'partial' : seen}`;
   const active = state.phase === 'partial' || state.phase === 'central';
   // The enlarged Sun and Moon follow the clock; outside the eclipse there is nothing to show.
   const sky = active ? eclipseSkyAt(circumstances, now) : null;
 
   return (
-    <section class="detail live" onPointerDown={() => settings.eclipseSound && void beeper.unlock()}>
+    <section class="detail live" onClick={() => settings.eclipseSound && void beeper.unlock()}>
       <header class="detail-head">
         <button class="icon-btn" aria-label={t('nav.back')} onClick={props.onClose}>
           {icons.prev}
         </button>
         <div class="detail-title">
           <h1 class="title">{t('live.title')}</h1>
-          <p class="subtitle">{formatPlaceTitle(location, language, t)}</p>
+          <p class="subtitle">
+            {stale ? formatPlaceLine(location, language, t, true) : formatPlaceTitle(location, language, t)}
+          </p>
         </div>
       </header>
+
+      {stale && <GpsNotice />}
 
       <div class="live-clock">
         <time class="live-time" dateTime={new Date(now).toISOString()}>
@@ -118,6 +130,12 @@ export default function EclipseLive(props: EclipseLiveProps) {
           </div>
         )}
       </div>
+
+      {settings.eclipseSound && !beeper.ready && (
+        <p class="notice" role="status">
+          {t('live.soundLocked')}
+        </p>
+      )}
 
       <div class="live-phase" aria-live="polite">
         <div class="live-phase-name">{t(phaseKey[state.phase])}</div>
@@ -145,7 +163,7 @@ export default function EclipseLive(props: EclipseLiveProps) {
           aria-valuenow={Math.round(state.progress * 100)}
         >
           <div class="live-progress-fill" style={{ width: `${state.progress * 100}%` }} />
-          {CONTACTS.map((type) => {
+          {CONTACT_ORDER.map((type) => {
             const contact = circumstances[type];
             if (!contact || contact.clamped) return null;
             return (
@@ -174,7 +192,7 @@ export default function EclipseLive(props: EclipseLiveProps) {
       <section class="card live-contacts">
         <h2>{t('live.contacts')}</h2>
         <ul class="live-list">
-          {CONTACTS.map((type) => {
+          {CONTACT_ORDER.map((type) => {
             const contact = circumstances[type];
             if (!contact || contact.clamped) return null;
             const distance = contact.time - now;

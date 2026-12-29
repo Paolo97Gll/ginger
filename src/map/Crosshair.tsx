@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 
+import { AddFavoriteActions } from '../app/AddFavoriteActions';
 import { placeAt } from '../app/coordinates';
-import { favoritesStore } from '../app/favorites';
 import { distanceMetres, locationStore } from '../app/location';
 import { navigate } from '../app/nav';
 import type { Location } from '../app/types';
+import { useAddFavorite } from '../app/useAddFavorite';
 import { icons } from '../components/Icons';
-import { formatPlaceTitle } from '../format';
 import { useLanguage, useT } from '../i18n';
 import type { MapView } from './MapView';
 import type { LngLat } from './night';
@@ -31,7 +31,7 @@ export function Crosshair(props: {
   const language = useLanguage();
   const [centre, setCentre] = useState<LngLat>(() => props.view.centre());
   const [name, setName] = useState('');
-  const [pending, setPending] = useState<{ place: Location; near: Location } | null>(null);
+  const favorite = useAddFavorite(props.onAdded);
   const [failed, setFailed] = useState(false);
   const panel = useRef<HTMLElement>(null);
   // On short screens the panel would cover the middle of the map: the centre (and the sight on it) moves up.
@@ -49,7 +49,7 @@ export function Crosshair(props: {
     () =>
       props.view.watchCentre((next) => {
         setCentre(next);
-        setPending(null);
+        favorite.cancel();
       }),
     [props.view],
   );
@@ -83,16 +83,6 @@ export function Crosshair(props: {
     locationStore.selectPlace(place);
     navigate('#today');
   };
-  const save = (place: Location) => {
-    favoritesStore.add(place);
-    props.onAdded(place);
-  };
-  const add = (place: Location) => {
-    const near = favoritesStore.findNear(place);
-    if (near) setPending({ place, near });
-    else save(place);
-  };
-
   return (
     <>
       <div class="map-sight" aria-hidden="true" style={{ top: `calc((100% - ${padding}px) / 2 - 2rem)` }}>
@@ -124,33 +114,15 @@ export function Crosshair(props: {
             {t('places.coords.error.resolve')}
           </p>
         )}
-        {pending && (
-          <p class="notice" role="status">
-            {t('places.duplicate').replace('{name}', formatPlaceTitle(pending.near, language, t))}
-          </p>
-        )}
-        <div class="map-actions">
-          {pending ? (
-            <>
-              <button class="btn btn-primary" onClick={() => save(pending.place)}>
-                {t('places.addAnyway')}
-              </button>
-              <button class="btn btn-secondary" onClick={() => setPending(null)}>
-                {t('places.cancel')}
-              </button>
-            </>
-          ) : (
-            <>
-              <button class="btn btn-secondary" onClick={() => void withPoint(use)}>
-                {t('map.usePoint')}
-              </button>
-              <button class="btn btn-primary" onClick={() => void withPoint(add)}>
-                {icons.star}
-                {t('map.add')}
-              </button>
-            </>
-          )}
-        </div>
+        <AddFavoriteActions favorite={favorite} class="map-actions">
+          <button class="btn btn-secondary" onClick={() => void withPoint(use)}>
+            {t('map.usePoint')}
+          </button>
+          <button class="btn btn-primary" onClick={() => void withPoint(favorite.add)}>
+            {icons.star}
+            {t('map.add')}
+          </button>
+        </AddFavoriteActions>
       </section>
     </>
   );

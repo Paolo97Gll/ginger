@@ -11,7 +11,8 @@ import { SolarWheel } from '../wheel/SolarWheel';
 import { useInstant } from './clock';
 import { useMagneticDeclination } from './declination';
 import { explorationStore, useExploration } from './exploration';
-import { useLocationState } from './location';
+import { GpsNotice, isGpsStale } from './GpsNotice';
+import { type GpsStatus, useLocationState } from './location';
 import { type DetailId, goBack, navigate } from './nav';
 import { useOfflineReady } from './offline';
 import { useSettings } from './settings';
@@ -54,7 +55,7 @@ function openPicker(input: HTMLInputElement) {
 export function TodayTab(props: { detail?: DetailId }) {
   const { location, gps } = useLocationState();
   if (!location) return <Welcome status={gps} />;
-  return <TodayContent location={location} detail={props.detail} />;
+  return <TodayContent location={location} gps={gps} detail={props.detail} />;
 }
 
 /**
@@ -82,13 +83,14 @@ function TimeInput(props: { value: string; label: string; onInput: (event: Event
   );
 }
 
-function TodayContent(props: { location: Location; detail?: DetailId }) {
+function TodayContent(props: { location: Location; gps: GpsStatus; detail?: DetailId }) {
   const t = useT();
   const language = useLanguage();
   const settings = useSettings();
   const offlineReady = useOfflineReady();
   const { location } = props;
   const zone = location.timezone;
+  const stale = isGpsStale(location, props.gps);
   const exploration = useExploration();
   const frozen = exploration ? explorationInstant(exploration, zone) : undefined;
   // The wheel centre counts down to the next light change by the second; otherwise a slow tick is enough.
@@ -175,7 +177,7 @@ function TodayContent(props: { location: Location; detail?: DetailId }) {
       <header class="today-head">
         <div class="today-title">
           <h1 class="title">{t('tab.today')}</h1>
-          <p class="subtitle place-detail">{formatPlaceLine(location, language, t)}</p>
+          <p class="subtitle place-detail">{formatPlaceLine(location, language, t, stale)}</p>
           <p class="subtitle">
             <span class={offlineReady ? 'dot dot-ok' : 'dot dot-idle'} aria-hidden="true">
               ●
@@ -238,6 +240,7 @@ function TodayContent(props: { location: Location; detail?: DetailId }) {
         )}
       </header>
 
+      {stale && <GpsNotice />}
       <MagneticNotice show={magnetic.fallback} />
 
       {props.detail === 'year' ? (

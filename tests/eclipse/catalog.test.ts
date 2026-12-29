@@ -1,14 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { getEclipseRecords } from '../../src/data/eclipses';
-import {
-  EclipseCatalog,
-  eclipseCategory,
-  localCircumstances,
-  matchesFilter,
-  mayBeVisible,
-  nextEclipseFor,
-} from '../../src/eclipse';
+import { EclipseCatalog, eclipseCategory, localCircumstances, matchesFilter, mayBeVisible } from '../../src/eclipse';
 
 const places = {
   rome: { latitude: 41.9028, longitude: 12.4964, elevation: 21 },
@@ -42,13 +35,21 @@ describe('EclipseCatalog', () => {
     expect(matchesFilter('partial', 'all')).toBe(true);
   });
 
-  it('keeps only the eclipses not over yet, three hours after the maximum', () => {
+  it('keeps only the eclipses not over yet, four hours after the maximum', () => {
     const e = catalog.list().find((x) => x.record.year === 2027 && x.record.month === 8);
     const max = Date.UTC(2027, 7, 2, 10, 7);
     const ids = (now: number) => catalog.upcoming(now).map((x) => x.index);
     expect(ids(max + 2 * 3_600_000)).toContain(e.index);
-    expect(ids(max + 4 * 3_600_000)).not.toContain(e.index);
+    expect(ids(max + 5 * 3_600_000)).not.toContain(e.index);
     expect(catalog.upcoming(Date.UTC(2201, 0, 1))).toHaveLength(0);
+  });
+
+  it('keeps an eclipse until the last local contact, over three hours after the maximum', () => {
+    const e = catalog.list().find((x) => x.record.year === 2030 && x.record.month === 6);
+    const place = { latitude: 20, longitude: 140 };
+    const last = catalog.circumstances(e.index, place).c4.time;
+    expect(catalog.upcoming(last).map((x) => x.index)).toContain(e.index);
+    expect(catalog.next(place, last).entry.index).toBe(e.index);
   });
 
   it('maps the catalog sub-types to their category', () => {
@@ -95,7 +96,7 @@ describe('EclipseCatalog', () => {
   it('finds the next visible eclipse and nothing visible is skipped', () => {
     const now = Date.UTC(2026, 11, 19);
     for (const place of [places.rome, places.reykjavik, places.sydney, places.fiji]) {
-      const next = nextEclipseFor(place, now);
+      const next = catalog.next(place, now);
       expect(next).not.toBeNull();
       expect(next.circumstances.visible).toBe(true);
       expect(next.circumstances.c4.time).toBeGreaterThanOrEqual(now);
@@ -110,9 +111,9 @@ describe('EclipseCatalog', () => {
 
   it('honours the type filter and returns null after the last eclipse', () => {
     const now = Date.UTC(2026, 11, 19);
-    const total = nextEclipseFor(places.reykjavik, now, 'total');
+    const total = catalog.next(places.reykjavik, now, 'total');
     expect(total.entry.category).toBe('total');
-    expect(nextEclipseFor(places.rome, Date.UTC(2201, 0, 1))).toBeNull();
+    expect(catalog.next(places.rome, Date.UTC(2201, 0, 1))).toBeNull();
   });
 
   it('screens the whole catalog for a place fast', () => {

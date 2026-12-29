@@ -4,6 +4,7 @@ import { icons } from '../components/Icons';
 import { formatCoordinates, formatPlaceLine, formatPlaceTitle } from '../format';
 import { type Language, useLanguage, useT } from '../i18n';
 import { requestPick } from '../map/request';
+import { AddFavoriteActions } from './AddFavoriteActions';
 import { CitySearch } from './CitySearch';
 import { parseCoordinates, placeAt } from './coordinates';
 import { favoritesStore, useFavorites } from './favorites';
@@ -11,6 +12,7 @@ import { type OnlineResult, searchOnline } from './geocoding';
 import { cityPlace, locationStore, useLocationState } from './location';
 import { navigate } from './nav';
 import type { Location } from './types';
+import { useAddFavorite } from './useAddFavorite';
 
 type Translate = ReturnType<typeof useT>;
 
@@ -149,23 +151,13 @@ function Preview(props: { place: Location; onDone: () => void }) {
   const t = useT();
   const language = useLanguage();
   const { place } = props;
-  const [duplicate, setDuplicate] = useState<Location | null>(null);
+  const favorite = useAddFavorite(props.onDone);
   const card = useRef<HTMLElement>(null);
 
   // On a narrow screen the preview appears below the fold: bring it into view so the choice is noticed.
   useEffect(() => {
     card.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
   }, []);
-
-  function add(force: boolean) {
-    const near = favoritesStore.findNear(place);
-    if (near && !force) {
-      setDuplicate(near);
-      return;
-    }
-    favoritesStore.add(place);
-    props.onDone();
-  }
 
   return (
     <section class="card preview" ref={card} aria-label={t('places.preview')}>
@@ -175,35 +167,17 @@ function Preview(props: { place: Location; onDone: () => void }) {
         <p class="setting-hint">{`${t('places.elevation')}: ${formatElevation(place.elevation)}`}</p>
       )}
       <p class="setting-hint">{`${t('places.timezone')}: ${place.timezone}`}</p>
-      {duplicate && (
-        <p class="notice" role="status">
-          {t('places.duplicate').replace('{name}', formatPlaceTitle(duplicate, language, t))}
-        </p>
-      )}
-      <div class="welcome-actions">
-        {duplicate ? (
-          <>
-            <button class="btn btn-primary" onClick={() => add(true)}>
-              {t('places.addAnyway')}
-            </button>
-            <button class="btn btn-secondary" onClick={() => setDuplicate(null)}>
-              {t('places.cancel')}
-            </button>
-          </>
-        ) : (
-          <>
-            <button class="btn btn-primary" onClick={() => choosePlace(place)}>
-              {t('places.use')}
-            </button>
-            <button class="btn btn-secondary" onClick={() => add(false)}>
-              {t('places.add')}
-            </button>
-            <button class="btn btn-secondary" onClick={() => showOnMap(place)}>
-              {t('places.showOnMap')}
-            </button>
-          </>
-        )}
-      </div>
+      <AddFavoriteActions favorite={favorite} class="welcome-actions">
+        <button class="btn btn-primary" onClick={() => choosePlace(place)}>
+          {t('places.use')}
+        </button>
+        <button class="btn btn-secondary" onClick={() => favorite.add(place)}>
+          {t('places.add')}
+        </button>
+        <button class="btn btn-secondary" onClick={() => showOnMap(place)}>
+          {t('places.showOnMap')}
+        </button>
+      </AddFavoriteActions>
     </section>
   );
 }
@@ -254,6 +228,11 @@ export default function PlacesTab() {
 
       <section class="card">
         <h2>{t('places.favorites')}</h2>
+        {!favoritesStore.saved && (
+          <p class="notice" role="status">
+            {t('places.saveFailed')}
+          </p>
+        )}
         {favorites.length === 0 ? (
           <p class="muted">{t('places.empty')}</p>
         ) : (

@@ -7,23 +7,12 @@ import type { WheelDetailProps } from '../app/types';
 import { Section } from '../components/Controls';
 import { icons } from '../components/Icons';
 import { MagneticNotice } from '../components/MagneticNotice';
-import { dayOffset } from '../engine';
-import { formatPlaceTitle } from '../format';
+import { azimuthFor, compassLabel, formatDayOffset, formatPlaceTitle, formatTime } from '../format';
 import { useLanguage, useT } from '../i18n';
 import type { TranslationKey } from '../i18n/en';
 import { type BandInfo, dayDetails, type Segment, type Timeline } from './dayDetails';
 import { SolarWheel } from './SolarWheel';
-import {
-  compassLabel,
-  displayAzimuth,
-  formatChange,
-  formatClock,
-  formatDayOffset,
-  formatDuration,
-  formatElevation,
-  formatLimit,
-  formatSpan,
-} from './values';
+import { formatChange, formatDuration, formatElevation, formatLimit, formatSpan } from './values';
 
 /** Colour of the swatch of each band, from the classes of the wheel legend. */
 const SWATCH: Record<string, string> = {
@@ -72,8 +61,8 @@ export function Row(props: {
 }
 
 /** A time with an optional "+1 d" suffix in the unit style. */
-function Time(props: { value: string; offset: number }) {
-  const suffix = formatDayOffset(props.offset);
+function Time(props: { value: string; suffix: string }) {
+  const { suffix } = props;
   return (
     <span class="wheel-time">
       <span class="wheel-mono">{props.value}</span>
@@ -103,13 +92,13 @@ export function WheelDetail(props: WheelDetailProps) {
     day: 'numeric',
     month: 'short',
   }).format(Date.UTC(date.year, date.month - 1, date.day, 12));
-  const time = (ms: number) => <Time value={formatClock(ms, zone, true)} offset={dayOffset(ms, date, zone)} />;
+  const time = (ms: number) => <Time value={formatTime(ms, zone)} suffix={formatDayOffset(ms, date, zone, t)} />;
   const sentence = (key: TranslationKey, values: Record<string, string>) =>
     Object.entries(values).reduce((text, [name, value]) => text.replace(`{${name}}`, value), t(key));
   const degrees = (azimuth: number | null) => {
     if (azimuth === null) return undefined;
-    const shown = displayAzimuth(azimuth, options.north, magneticDeclination);
-    return `${t('wheel.azimuth')} ${Math.round(shown) % 360}° ${compassLabel(shown, t('wheel.compass'))}`;
+    const shown = azimuthFor(azimuth, options.north === 'magnetic' ? magneticDeclination : undefined);
+    return `${t('wheel.azimuth')} ${Math.round(shown) % 360}° ${compassLabel(shown, language)}`;
   };
   const label = (partition: 'light' | 'twilight', band: string) =>
     t((partition === 'light' ? `wheel.phase.${band}` : `wheel.twilight.${band}`) as TranslationKey);
@@ -150,7 +139,7 @@ export function WheelDetail(props: WheelDetailProps) {
       ? undefined
       : sentence(details.kind === 'polarNight' ? 'wheel.note.polarNight' : 'wheel.note.polarDay', {
           elevation: `${formatElevation(details.kind === 'polarDay' ? daily.midnightElevation : daily.noonElevation)}°`,
-          time: formatClock(details.kind === 'polarDay' ? daily.solarMidnight : daily.solarNoon, zone, true),
+          time: formatTime(details.kind === 'polarDay' ? daily.solarMidnight : daily.solarNoon, zone),
         });
 
   const rowsOf = (partition: 'light' | 'twilight', source: Timeline) =>
@@ -171,7 +160,6 @@ export function WheelDetail(props: WheelDetailProps) {
           <span class="wd-hint">{missing(band)}</span>
         </Row>
       ));
-  const compass = t('wheel.compass').split(' ');
 
   return (
     <div class="detail wheel-detail">
@@ -190,16 +178,53 @@ export function WheelDetail(props: WheelDetailProps) {
       <MagneticNotice show={!!props.magneticFallback} />
 
       <div class="wheel-body">
-        <div class="card wheel-card">
-          <SolarWheel
-            location={location}
-            date={date}
-            options={options}
-            centre={{ value: formatDuration(daily.dayLengthSeconds), caption: t('wheel.dayLength') }}
-          />
+        <div class="wheel-col">
+          <div class="card wheel-card">
+            <SolarWheel
+              location={location}
+              date={date}
+              options={options}
+              centre={{ value: formatDuration(daily.dayLengthSeconds), caption: t('wheel.dayLength') }}
+            />
+          </div>
+
+          <Section title={t('wheel.twilight')}>
+            <dl class="wd-list">
+              {details.twilight.bands
+                .filter((band) => TWILIGHTS.includes(band.band))
+                .map((band) => (
+                  <Row
+                    key={band.band}
+                    label={label('twilight', band.band)}
+                    hint={limits(band)}
+                    swatch={SWATCH[band.band]}
+                    below={
+                      !band.missing &&
+                      details.twilight.segments
+                        .filter((segment) => segment.band === band.band)
+                        .map((segment, i) => (
+                          <span class="wd-hint" key={i}>
+                            {segment.part === 'whole'
+                              ? ''
+                              : `${t(segment.part === 'morning' ? 'wheel.morning' : 'wheel.evening')} `}
+                            {when(segment)}
+                            {!segment.fromEdge && !segment.toEdge && ` · ${span(segment)}`}
+                          </span>
+                        ))
+                    }
+                  >
+                    {band.missing ? (
+                      <span class="wd-hint">{missing(band)}</span>
+                    ) : (
+                      <span class="wheel-mono">{formatSpan(band.seconds)}</span>
+                    )}
+                  </Row>
+                ))}
+            </dl>
+          </Section>
         </div>
 
-        <div class="wheel-stats">
+        <div class="wheel-col">
           <Section title={t('wheel.dayCard')}>
             {pole && <p class="wd-note">{pole}</p>}
             <dl class="wd-list">
@@ -248,48 +273,13 @@ export function WheelDetail(props: WheelDetailProps) {
               {absentRows('light', details.light)}
             </dl>
           </Section>
-
-          <Section title={t('wheel.twilight')}>
-            <dl class="wd-list">
-              {details.twilight.bands
-                .filter((band) => TWILIGHTS.includes(band.band))
-                .map((band) => (
-                  <Row
-                    key={band.band}
-                    label={label('twilight', band.band)}
-                    hint={limits(band)}
-                    swatch={SWATCH[band.band]}
-                    below={
-                      !band.missing &&
-                      details.twilight.segments
-                        .filter((segment) => segment.band === band.band)
-                        .map((segment, i) => (
-                          <span class="wd-hint" key={i}>
-                            {segment.part === 'whole'
-                              ? ''
-                              : `${t(segment.part === 'morning' ? 'wheel.morning' : 'wheel.evening')} `}
-                            {when(segment)}
-                            {!segment.fromEdge && !segment.toEdge && ` · ${span(segment)}`}
-                          </span>
-                        ))
-                    }
-                  >
-                    {band.missing ? (
-                      <span class="wd-hint">{missing(band)}</span>
-                    ) : (
-                      <span class="wheel-mono">{formatSpan(band.seconds)}</span>
-                    )}
-                  </Row>
-                ))}
-            </dl>
-          </Section>
         </div>
       </div>
 
       {options.north === 'magnetic' && magneticDeclination !== undefined && (
         <p class="wheel-footnote">
           {sentence('wheel.declination', {
-            value: `${magneticDeclination >= 0 ? '+' : '−'}${Math.abs(magneticDeclination).toFixed(1)}° ${magneticDeclination >= 0 ? compass[4] : compass[12]}`,
+            value: `${magneticDeclination >= 0 ? '+' : '−'}${Math.abs(magneticDeclination).toFixed(1)}° ${compassLabel(magneticDeclination >= 0 ? 90 : 270, language)}`,
           })}
         </p>
       )}

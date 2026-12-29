@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
 
 import { FavoritesStore } from '../../src/app/favorites';
@@ -24,6 +25,36 @@ const milan: Location = {
 const rome: Location = { ...milan, name: 'Rome', nameIt: 'Roma', latitude: 41.9, longitude: 12.5 };
 
 describe('FavoritesStore', () => {
+  it('reloads when another window changes the list or clears the storage', () => {
+    const storage = memoryStorage();
+    const store = new FavoritesStore(storage);
+    const other = new FavoritesStore(storage);
+    other.add(milan);
+    window.dispatchEvent(new StorageEvent('storage', { key: 'ginger.favorites' }));
+    store.add(rome);
+    expect(store.state.map((place) => place.name)).toEqual(['Milan', 'Rome']);
+
+    storage.removeItem('ginger.favorites');
+    window.dispatchEvent(new StorageEvent('storage', { key: null }));
+    expect(store.state).toEqual([]);
+  });
+
+  it('keeps the list and says it is not saved when the device storage is full', () => {
+    const storage = memoryStorage();
+    const write = storage.setItem;
+    storage.setItem = () => {
+      throw new Error('QuotaExceededError');
+    };
+    const store = new FavoritesStore(storage);
+    const seen: boolean[] = [];
+    store.subscribe(() => seen.push(store.saved));
+    store.add(milan);
+    storage.setItem = write;
+    store.add(rome);
+    expect(store.state).toHaveLength(2);
+    expect(seen).toEqual([false, true]);
+  });
+
   it('starts empty and adds, persists and removes', () => {
     const storage = memoryStorage();
     const store = new FavoritesStore(storage);

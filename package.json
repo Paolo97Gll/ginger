@@ -34,7 +34,7 @@
     "@playwright/test": "^1.66.1",
     "@preact/preset-vite": "^2.10.6",
     "@typescript/native": "npm:typescript@^7.1.2",
-    "cf": "^1.2.0",
+    "cf": "^1.4.0",
     "eslint": "^10.17.0",
     "eslint-plugin-simple-import-sort": "^14.0.0",
     "globals": "^17.15.0",
